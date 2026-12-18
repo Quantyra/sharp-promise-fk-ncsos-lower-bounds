@@ -18,19 +18,15 @@ Epistemic Honesty Boundary:
 - formal_coverage = 0 (no Lean/Coq/Isabelle kernel certification claimed).
 - Ordinary total-language BPP versus BQP remains STRICTLY OPEN; sharp-promise
   (beta = +/-1) verification is a restricted decision problem.
-- Theorems 1, 2, 4 (connected simple cubic 3-regular graphs, parametric in
-  Cheeger constant h(G)), 5 (connected simple cubic 3-regular graphs, standard
-  Heisenberg-wire hierarchy, parametric in h(G)), 6 (zero external premises
-  for all n >= 7 on BOTH the unbuffered Theorem-2 circuit E_n^dag Z_0 E_n and
-  the buffered rational/T-gate families), 7 (finite additive bound for all
-  finite connected simple k-regular graphs with k >= 3, m >= 4; Omega(h(G)*n)
-  for every fixed-k family), 8 (finite additive bound and
-  (16/9)^{|M|} <= xi(psi_A) <= 2^m for all finite connected simple k-regular
-  graphs; Omega(h(G)*n) and 2^{Theta(n)} extent for every fixed-k family),
-  Theorem 3 (positive upper-bound certificates and tracked operator weights,
-  not minimum refutation degree lower bounds), and Proposition 1 (structural
-  controls and serial Stage-1 H_e disclosure) are certified below across 10
-  self-contained modules (Check 00 through Check 09).
+- The 10 self-contained modules (Check 00 through Check 09) verify concrete
+  finite witnesses, exact algebraic identities, ordered-word replays,
+  combinatorial/spectral expansion bounds, selected principal submatrices,
+  and structural controls supporting Theorems 1-8, Corollary 1, and
+  Proposition 1 (Check 04 intentionally uses modified active-set cutoffs
+  outside the asymptotic theorem range as finite structural controls, and
+  Check 08 evaluates K_{5,5} Hamiltonian energy/frame transfer without building
+  a PSD submatrix); universal quantification over infinite circuit and graph
+  families is established by the proofs in manuscript.tex.
 """
 
 import ast
@@ -1164,11 +1160,15 @@ def run_check_01_thm1_classical_collapse():
         out = {}
         diff_ideal = {}
         gate_rel = ow_add({(sym,): Fraction(1)}, repl_poly, Fraction(-1))
+        gen_deg = max((len(u) for u in gate_rel), default=0)
         for w, c in poly.items():
             if sym not in w:
                 out = ow_add(out, {w: c})
             else:
                 idx = w.index(sym)
+                left_deg = idx
+                right_deg = len(w) - idx - 1
+                check(left_deg + gen_deg + right_deg <= 3, f"c01_ow_unreduced_deg3_{tag}")
                 left_p = {w[:idx]: c}
                 right_p = {w[idx + 1:]: Fraction(1)}
                 check(sym not in w[idx + 1:], f"c01_ow_single_occ_{tag}")
@@ -1680,12 +1680,142 @@ def run_check_02_thm2_fk_ground_energy_and_mirror_ghz():
     ec_x5 = sum(chi5_mid[s ^ 62] * chi5_mid[s] for s in nz5)
     check(ep_x5 == Fraction(1) and ec_x5 == Fraction(-1), "c02_n5_x5_distinguishes")
 
+    # Part (d): Architecture I degree-2 ordered-word refutation (unreduced deg <= 3,
+    # zero cross-layer commutation, left-ideal boundaries) for unbuffered C_GHZ(n) = E_n^dag Z_0 E_n
+    def verify_mirror_ghz_arch1_deg2(n_val):
+        L_val = 2 * n_val + 1
+
+        def red_same_lay(word):
+            # Same-layer commuting distinct-qubit Paulis and involutions P^2 = I ONLY
+            out = []
+            i = 0
+            nw = len(word)
+            while i < nw:
+                lay = word[i][2]
+                j = i
+                while j < nw and word[j][2] == lay:
+                    j += 1
+                counts = {}
+                q_types = {}
+                for sym in word[i:j]:
+                    pt, q, _ = sym
+                    if q in q_types and q_types[q] != pt:
+                        raise RuntimeError(f"Unexpected same-qubit collision: {word}")
+                    q_types[q] = pt
+                    counts[sym] = counts.get(sym, 0) + 1
+                kept = [sym for sym, cnt in counts.items() if cnt & 1]
+                kept.sort(key=lambda s: (s[1], s[0]))
+                out.extend(kept)
+                i = j
+            changed = True
+            while changed:
+                changed = False
+                nxt = []
+                k_i = 0
+                while k_i < len(out):
+                    if k_i + 1 < len(out) and out[k_i] == out[k_i + 1]:
+                        k_i += 2
+                        changed = True
+                    else:
+                        nxt.append(out[k_i])
+                        k_i += 1
+                out = nxt
+            return tuple(out)
+
+        def p_add(a, b):
+            res = dict(a)
+            for w, c in b.items():
+                nv = res.get(w, Fraction(0)) + c
+                if nv == 0:
+                    res.pop(w, None)
+                else:
+                    res[w] = nv
+            return res
+
+        def p_mul(a, b):
+            res = {}
+            for w1, c1 in a.items():
+                for w2, c2 in b.items():
+                    w = red_same_lay(w1 + w2)
+                    nv = res.get(w, Fraction(0)) + c1 * c2
+                    if nv == 0:
+                        res.pop(w, None)
+                    else:
+                        res[w] = nv
+            return res
+
+        def p_deg(a):
+            return max((len(w) for w in a), default=0)
+
+        I_w = {(): Fraction(1)}
+        mI_w = {(): Fraction(-1)}
+        # Terms (L_p, G_p, R_p, is_bdry, tag) summing to 2 I
+        arch1_terms = [
+            # Outer left-ideal boundaries and Hadamards: -(X_0^(1) X_0^(2n) - I)
+            ({(("X", 0, 1),): Fraction(-1)}, {(("Z", 0, L_val),): Fraction(1), (): Fraction(-1)}, I_w, True, "bdry_out"),
+            ({(("X", 0, 1),): Fraction(1)}, {(("Z", 0, L_val),): Fraction(1), (("X", 0, L_val - 1),): Fraction(-1)}, I_w, False, "H_out"),
+            (mI_w, {(("X", 0, 1),): Fraction(1), (("Z", 0, 0),): Fraction(-1)}, I_w, False, "H_in"),
+            (mI_w, {(("Z", 0, 0),): Fraction(1), (): Fraction(-1)}, I_w, True, "bdry_in"),
+        ]
+        # Inward CNOT peels j = 1..n-1: X_0^(l) X_0^(r) - X_0^(l+1) X_0^(r-1)
+        for j in range(1, n_val):
+            l_t = j
+            r_t = 2 * n_val + 1 - j
+            # Right CNOT_{0->j} at layer r_t: X_0^(r_t) - X_j^(r_t-1) X_0^(r_t-1)
+            arch1_terms.append((
+                {(("X", 0, l_t),): Fraction(1)},
+                {(("X", 0, r_t),): Fraction(1), (("X", 0, r_t - 1), ("X", j, r_t - 1)): Fraction(-1)},
+                I_w,
+                False,
+                f"cnot_R_j{j}",
+            ))
+            # Untouched target X_j across layers l_t .. r_t - 1
+            for t_u in range(l_t + 1, r_t):
+                arch1_terms.append((
+                    {(("X", 0, l_t),): Fraction(1)},
+                    {(("X", j, t_u),): Fraction(1), (("X", j, t_u - 1),): Fraction(-1)},
+                    {(("X", 0, r_t - 1),): Fraction(1)},
+                    False,
+                    f"untouch_j{j}_t{t_u}",
+                ))
+            # Left CNOT_{0->j} at layer l_t+1: X_0^(l_t) X_j^(l_t) - X_0^(l_t+1)
+            arch1_terms.append((
+                I_w,
+                {(("X", 0, l_t), ("X", j, l_t)): Fraction(1), (("X", 0, l_t + 1),): Fraction(-1)},
+                {(("X", 0, r_t - 1),): Fraction(1)},
+                False,
+                f"cnot_L_j{j}",
+            ))
+        # Center Z_0 gate at layer n+1: X_0^(n) * (X_0^(n+1) + X_0^(n)) = X_0^(n) X_0^(n+1) + I
+        arch1_terms.append((
+            {(("X", 0, n_val),): Fraction(1)},
+            {(("X", 0, n_val + 1),): Fraction(1), (("X", 0, n_val),): Fraction(1)},
+            I_w,
+            False,
+            "center_Z0",
+        ))
+        tot_poly = {}
+        max_unred = 0
+        for lp, gp, rp, is_bdry, tag_t in arch1_terms:
+            u_deg = p_deg(lp) + p_deg(gp) + p_deg(rp)
+            check(u_deg <= 3, f"c02_arch1_n{n_val}_unred_le_3_{tag_t}")
+            if is_bdry:
+                check(rp == I_w, f"c02_arch1_n{n_val}_left_ideal_{tag_t}")
+            if u_deg > max_unred:
+                max_unred = u_deg
+            tot_poly = p_add(tot_poly, p_mul(p_mul(lp, gp), rp))
+        check(tot_poly == {(): Fraction(2)}, f"c02_arch1_n{n_val}_exact_refutation_2I")
+        return max_unred
+
+    arch1_mirror_unred = {nv: verify_mirror_ghz_arch1_deg2(nv) for nv in (2, 3, 5, 7)}
+
     return {
         "fk_ground_L_certified": (1, 2, 3, 4, 5, 6, 8, 12, 16, 40, 96),
         "n2": res2,
         "n3": res3,
         "n5_sparse_indist_wt_le_4": indist_n5_le4,
         "all_n_clock_lift_checked": (2, 3, 5, 10, 20, 50),
+        "arch1_mirror_deg2_unred_max": arch1_mirror_unred,
     }
 
 
@@ -1763,14 +1893,14 @@ def run_check_03_thm3_positive_upper_bounds():
         target_hzh[i][i] = target_hzh[i][i] - Q8(lam_1)
     check(recon_hzh == target_hzh, "c03_p1_hzh_exact_deg1_sos_identity")
 
-    # Explicit degree-1 Heisenberg-wire algebraic ideal refutation replay for C = H Z H:
-    # Generators (each degree 1):
-    #   G_in  = Z_0^(0) - I          (left-ideal input boundary)
-    #   G_1   = X_0^(1) - Z_0^(0)    (layer 1 Hadamard: H^dag X H = Z)
-    #   G_2   = X_0^(2) + X_0^(1)    (layer 2 Z gate: Z^dag X Z = -X)
-    #   G_3   = Z_0^(3) - X_0^(2)    (layer 3 Hadamard: H^dag Z H = X)
-    #   G_out = Z_0^(3) - I          (left-ideal false-output boundary)
-    # Exact refutation: 2 I = -G_out + G_3 + G_2 - G_1 - G_in (unreduced degree 1 <= 2*1).
+    # Explicit degree-1 Heisenberg-wire algebraic ideal refutation replay for C = H Z H,
+    # with every gate generator independently validated against exact 2x2 Q(zeta_8) conjugation:
+    def conj_op_local(U, A):
+        return mat_mul_dense(mat_mul_dense(mat_dagger(U, True), A, True), U, True)
+
+    check(conj_op_local(H_q8, X_q8) == Z_q8, "c03_p1_hzh_mat_G1_H_X_H_eq_Z")
+    check(conj_op_local(Z_q8, X_q8) == sc_q8(X_q8, -1), "c03_p1_hzh_mat_G2_Z_X_Z_eq_negX")
+    check(conj_op_local(H_q8, Z_q8) == X_q8, "c03_p1_hzh_mat_G3_H_Z_H_eq_X")
     hzh_gens = [
         ("G_out", Fraction(-1), {(("Z", 0, 3),): Fraction(1), (): Fraction(-1)}),
         ("G_3", Fraction(1), {(("Z", 0, 3),): Fraction(1), (("X", 0, 2),): Fraction(-1)}),
@@ -2021,9 +2151,15 @@ def run_check_03_thm3_positive_upper_bounds():
     def ow_max_deg(poly):
         return max((len(w) for w in poly.keys()), default=0)
 
-    def ow_subst_symbol(poly, target_sym, repl_poly):
+    def ow_subst_symbol(poly, target_sym, repl_poly, max_unred_budget=None, tag="subst"):
+        gen_deg = max(1, ow_max_deg(repl_poly))
         res = {}
         for w, c in poly.items():
+            if max_unred_budget is not None and target_sym in w:
+                idx_t = w.index(target_sym)
+                check(target_sym not in w[idx_t + 1:], f"c03_ow_single_occ_{tag}")
+                unred_d = idx_t + gen_deg + (len(w) - idx_t - 1)
+                check(unred_d <= max_unred_budget, f"c03_ow_unred_deg_le_{max_unred_budget}_{tag}")
             cur = {(): c}
             for sym in w:
                 if sym == target_sym:
@@ -2033,7 +2169,7 @@ def run_check_03_thm3_positive_upper_bounds():
             res = ow_add(res, cur)
         return res
 
-    def ow_elim_right_stabilizer(poly, stab_sym):
+    def ow_elim_right_stabilizer(poly, stab_sym, max_unred_budget=None, tag="stab"):
         poly_red = {}
         mult_M = {}
         for w, c in poly.items():
@@ -2043,6 +2179,8 @@ def run_check_03_thm3_positive_upper_bounds():
                 for tail_sym in w[idx + 1:]:
                     check(tail_sym[2] == lay_s and tail_sym[1] != stab_sym[1], "c03_ow_stab_moves_right")
                 w_wo = w[:idx] + w[idx + 1:]
+                if max_unred_budget is not None:
+                    check(len(w_wo) + 1 <= max_unred_budget, f"c03_ow_stab_unred_le_{max_unred_budget}_{tag}")
                 mult_M = ow_add(mult_M, {w_wo: c})
                 poly_red = ow_add(poly_red, {w_wo: c})
             else:
@@ -2051,6 +2189,18 @@ def run_check_03_thm3_positive_upper_bounds():
         rhs_chk = ow_mul(mult_M, {(stab_sym,): Fraction(1), (): Fraction(-1)})
         check(diff_chk == rhs_chk, f"c03_ow_right_stab_ideal_exact_{stab_sym}")
         return poly_red, mult_M
+
+    # Independent 8x8 matrix-conjugation validation of every gate relation used in C_CCZ_q0
+    # Circuit layers 1..7: H3, CCZ, X0, CCZ, CZ12, Z0, H3
+    check(conj_op(H3_mat, X0_3q) == Z0_3q, "c03_p2_l2_mat_L1_H3_X0")
+    check(conj_op(CCZ_q8, X0_3q) == mat_mul_dense(X0_3q, cz_poly, True), "c03_p2_l2_mat_L2_CCZ_X0")
+    check(conj_op(CCZ_q8, Z1_3q) == Z1_3q and conj_op(CCZ_q8, Z2_3q) == Z2_3q, "c03_p2_l2_mat_L2_CCZ_Z1Z2")
+    check(conj_op(X0_3q, Z1_3q) == Z1_3q and conj_op(X0_3q, Z2_3q) == Z2_3q, "c03_p2_l2_mat_L3_X0_Z1Z2")
+    check(conj_op(X0_3q, X0_3q) == X0_3q, "c03_p2_l2_mat_L3_X0_X0")
+    check(conj_op(CCZ_q8, X0_3q) == mat_mul_dense(X0_3q, cz_poly, True), "c03_p2_l2_mat_L4_CCZ_X0")
+    check(conj_op(CZ12_q8, X0_3q) == X0_3q, "c03_p2_l2_mat_L5_CZ12_X0")
+    check(conj_op(Z0_3q, X0_3q) == sc_q8(X0_3q, -1), "c03_p2_l2_mat_L6_Z0_X0")
+    check(conj_op(H3_mat, Z0_3q) == X0_3q, "c03_p2_l2_mat_L7_H3_Z0")
 
     # Explicit NPA level-2 (unreduced degree <= 4) 17-term ordered-word refutation on C_CCZ_q0
     z0_0_c, z0_7_c = ("Z", 0, 0), ("Z", 0, 7)
@@ -2102,6 +2252,7 @@ def run_check_03_thm3_positive_upper_bounds():
         (mI_p, {(z0_7_c,): Fraction(1), (): Fraction(-1)}, I_p, True, "T6d_Z0_false_out"),
     ])
 
+    check(len(ccz_l2_terms) == 17, "c03_p2_l2_exact_17_terms")
     ccz_l2_sum = {}
     ccz_l2_max_unred_deg = 0
     for L_p, G_p, R_p, is_bdry, tag_t in ccz_l2_terms:
@@ -2176,65 +2327,75 @@ def run_check_03_thm3_positive_upper_bounds():
                 raise RuntimeError(f"Unsupported gate in layer conjugation: {gk}")
         return cur
 
-    def replay_rotteler_6q_ordered_word(layers):
+    def replay_rotteler_6q_ordered_word(layers, audit_unred=False):
+        budget = 6 if audit_unred else None
         p_z0_5 = conj_sym_through_layer(layers[4], "Z", 0, 4)
         if p_z0_5 != {(("X", 0, 4),): Fraction(1)}:
             return (False, [ow_max_deg(p_z0_5)])
         p_l3 = conj_sym_through_layer(layers[3], "X", 0, 3)
 
-        def pull_3_to_1(pc, q):
-            p2 = conj_sym_through_layer(layers[2], pc, q, 2)
-            res = {}
-            for w, c in p2.items():
-                cur = {(): c}
-                for s_pc, s_q, _ in w:
-                    cur = ow_mul(cur, conj_sym_through_layer(layers[1], s_pc, s_q, 1))
-                res = ow_add(res, cur)
-            return res
-
         R_sym, A_sym, B_sym, D_sym = ("X", 0, 3), ("Z", 1, 3), ("Z", 2, 3), ("Z", 3, 3)
-        R_1 = pull_3_to_1("X", 0)
-        A_1 = pull_3_to_1("Z", 1)
-        B_1 = pull_3_to_1("Z", 2)
-        D_1 = pull_3_to_1("Z", 3)
+        # Step-by-step elementary layer 3 -> 2 (Hadamard) then layer 2 -> 1 (first oracle),
+        # auditing unreduced multiplier degree <= 6 before canonicalization at every step
+        R_2 = conj_sym_through_layer(layers[2], "X", 0, 2)
+        A_2 = conj_sym_through_layer(layers[2], "Z", 1, 2)
+        B_2 = conj_sym_through_layer(layers[2], "Z", 2, 2)
+        D_2 = conj_sym_through_layer(layers[2], "Z", 3, 2)
+        R_1 = conj_sym_through_layer(layers[1], "Z", 0, 1)
+        A_1 = conj_sym_through_layer(layers[1], "X", 1, 1)
+        B_1 = conj_sym_through_layer(layers[1], "X", 2, 1)
+        D_1 = conj_sym_through_layer(layers[1], "X", 3, 1)
 
         degs = [ow_max_deg(p_l3)]
-        p_s1 = ow_subst_symbol(p_l3, R_sym, R_1)
+        # Layer 3 -> 2 elementary substitutions
+        p_s1_l2 = ow_subst_symbol(p_l3, R_sym, R_2, budget, "rott_R_3to2")
+        p_s1 = ow_subst_symbol(p_s1_l2, ("Z", 0, 2), R_1, budget, "rott_R_2to1")
         degs.append(ow_max_deg(p_s1))
-        p_s2 = ow_subst_symbol(p_s1, A_sym, A_1)
+        p_s2_l2 = ow_subst_symbol(p_s1, A_sym, A_2, budget, "rott_A_3to2")
+        p_s2 = ow_subst_symbol(p_s2_l2, ("X", 1, 2), A_1, budget, "rott_A_2to1")
         degs.append(ow_max_deg(p_s2))
-        p_s3 = ow_subst_symbol(p_s2, B_sym, B_1)
+        p_s3_l2 = ow_subst_symbol(p_s2, B_sym, B_2, budget, "rott_B_3to2")
+        p_s3 = ow_subst_symbol(p_s3_l2, ("X", 2, 2), B_1, budget, "rott_B_2to1")
         degs.append(ow_max_deg(p_s3))
 
+        # Layer 1 -> 0 substitutions and right-boundary eliminations on qubits 2, 1
         l0_2 = conj_sym_through_layer(layers[0], "X", 2, 0)
-        p_l0_2 = ow_subst_symbol(p_s3, ("X", 2, 1), l0_2)
+        p_l0_2 = ow_subst_symbol(p_s3, ("X", 2, 1), l0_2, budget, "rott_q2_1to0")
         degs.append(ow_max_deg(p_l0_2))
         if l0_2 == {(("Z", 2, 0),): Fraction(1)}:
-            p_r1, mult_2 = ow_elim_right_stabilizer(p_l0_2, ("Z", 2, 0))
+            p_r1, mult_2 = ow_elim_right_stabilizer(p_l0_2, ("Z", 2, 0), budget, "rott_elim_z2")
             degs.append(ow_max_deg(mult_2) + 1 if mult_2 else 0)
         else:
             p_r1 = p_l0_2
             degs.append(0)
 
         l0_1 = conj_sym_through_layer(layers[0], "X", 1, 0)
-        p_l0_1 = ow_subst_symbol(p_r1, ("X", 1, 1), l0_1)
+        p_l0_1 = ow_subst_symbol(p_r1, ("X", 1, 1), l0_1, budget, "rott_q1_1to0")
         degs.append(ow_max_deg(p_l0_1))
         if l0_1 == {(("Z", 1, 0),): Fraction(1)}:
-            p_right, mult_1 = ow_elim_right_stabilizer(p_l0_1, ("Z", 1, 0))
+            p_right, mult_1 = ow_elim_right_stabilizer(p_l0_1, ("Z", 1, 0), budget, "rott_elim_z1")
             degs.append(ow_max_deg(mult_1) + 1 if mult_1 else 0)
         else:
             p_right = p_l0_1
             degs.append(0)
         degs.append(ow_max_deg(p_right))
 
-        rel_D = ow_add({(D_sym,): Fraction(1)}, D_1, Fraction(-1))
-        D_rel_D = ow_mul({(D_sym,): Fraction(1)}, rel_D)
+        # Degree-saving algebraic step: D*(D - D_2) + D*(D_2 - D_1) = D*(D - D_1)
+        rel_D_3to2 = ow_add({(D_sym,): Fraction(1)}, D_2, Fraction(-1))
+        rel_D_2to1 = ow_add(D_2, D_1, Fraction(-1))
+        if audit_unred:
+            check(1 + ow_max_deg(rel_D_3to2) <= 6, "c03_rott_D_3to2_unred_le_6")
+            check(1 + ow_max_deg(rel_D_2to1) <= 6, "c03_rott_D_2to1_unred_le_6")
+        D_rel_D = ow_add(
+            ow_mul({(D_sym,): Fraction(1)}, rel_D_3to2),
+            ow_mul({(D_sym,): Fraction(1)}, rel_D_2to1),
+        )
         degs.append(ow_max_deg(D_rel_D))
         l0_3 = conj_sym_through_layer(layers[0], "X", 3, 0)
-        D_rel_D_l0 = ow_subst_symbol(D_rel_D, ("X", 3, 1), l0_3)
+        D_rel_D_l0 = ow_subst_symbol(D_rel_D, ("X", 3, 1), l0_3, budget, "rott_q3_1to0")
         degs.append(ow_max_deg(D_rel_D_l0))
         if l0_3 == {(("Z", 3, 0),): Fraction(1)}:
-            D_rel_D_red, mult_3 = ow_elim_right_stabilizer(D_rel_D_l0, ("Z", 3, 0))
+            D_rel_D_red, mult_3 = ow_elim_right_stabilizer(D_rel_D_l0, ("Z", 3, 0), budget, "rott_elim_z3")
             degs.append(ow_max_deg(mult_3) + 1 if mult_3 else 0)
         else:
             D_rel_D_red = D_rel_D_l0
@@ -2243,7 +2404,7 @@ def run_check_03_thm3_positive_upper_bounds():
         combined = ow_add(D_rel_D_red, p_right, Fraction(-1))
         return (combined == {(): Fraction(1)}, degs)
 
-    rott_ok, rott_step_degs = replay_rotteler_6q_ordered_word(rott_6q_layers)
+    rott_ok, rott_step_degs = replay_rotteler_6q_ordered_word(rott_6q_layers, audit_unred=True)
     check(rott_ok, "c03_p4_rotteler_6q_gate_derived_ordered_word_refuted")
     check(
         rott_step_degs == [4, 4, 5, 6, 6, 6, 5, 5, 4, 5, 5, 5],
@@ -4014,6 +4175,30 @@ def run_check_06_thm6_domain_wall_fk():
     ok_ru7, rk_ru7, _ = certify_psd_ldlt(Ru7, strict=False, label="c06_u7_d3_ldlt")
     check(ok_ru7, "c06_u7_d3_psd")
 
+    # Regression test (combined work+clock phase migration & complex phase gamma):
+    # A = X_{w6} x Y_{c1}, B = Y_{w6} x X_{c1} vs A' = B, B' = A on unbuffered n = 7.
+    # Individual work/clock factors have opposite phases (+i/-i vs -i/+i), yet the combined
+    # product Z_{w6} x Z_{c1} has gamma = +1 and identical Gram & canonical value -3/4.
+    op_ph_A = (wbit_u7(6), 0, cbit_u7(1), cbit_u7(1))
+    op_ph_B = (wbit_u7(6), wbit_u7(6), cbit_u7(1), 0)
+    ph_w1, (pw_x1, pw_z1) = pauli_mul((op_ph_A[0], op_ph_A[1]), (op_ph_B[0], op_ph_B[1]))
+    ph_c1, (pc_x1, pc_z1) = pauli_mul((op_ph_A[2], op_ph_A[3]), (op_ph_B[2], op_ph_B[3]))
+    ph_w2, (pw_x2, pw_z2) = pauli_mul((op_ph_B[0], op_ph_B[1]), (op_ph_A[0], op_ph_A[1]))
+    ph_c2, (pc_x2, pc_z2) = pauli_mul((op_ph_B[2], op_ph_B[3]), (op_ph_A[2], op_ph_A[3]))
+    check(ph_w1 == 1 and ph_c1 == 3 and ph_w2 == 3 and ph_c2 == 1, "c06_u7_phase_migration_opposite_factors")
+    check(((ph_w1 + ph_c1) & 3) == 0 and ((ph_w2 + ph_c2) & 3) == 0, "c06_u7_phase_migration_combined_pos1")
+    check((pw_x1, pw_z1, pc_x1, pc_z1) == (pw_x2, pw_z2, pc_x2, pc_z2) == (0, wbit_u7(6), 0, cbit_u7(1)), "c06_u7_phase_migration_same_prod")
+    val_ph_1 = fk_u7.eval_pair(op_ph_A, op_ph_B)
+    val_ph_2 = fk_u7.eval_pair(op_ph_B, op_ph_A)
+    val_ph_can = fk_u7.eval_pauli_via_split((0, wbit_u7(6), 0, cbit_u7(1)), degree=3)
+    check(val_ph_1 == val_ph_2 == val_ph_can == (Fraction(-3, 4), Fraction(0)), "c06_u7_phase_migration_exact_neg3_4")
+    # Complex-phase gamma = -i regression: (X_{w6} x Z_{c1}) * (Z_{w6} x I_c) = -i (Y_{w6} x Z_{c1})
+    op_cx_A = (wbit_u7(6), 0, 0, cbit_u7(1))
+    op_cx_B = (0, wbit_u7(6), 0, 0)
+    val_cx_pair = fk_u7.eval_pair(op_cx_A, op_cx_B)
+    val_cx_can = fk_u7.eval_pauli_via_split((wbit_u7(6), wbit_u7(6), 0, cbit_u7(1)), degree=3)
+    check(val_cx_pair == mul_pair_by_i_pow(val_cx_can, 3), "c06_u7_complex_phase_linear_extension")
+
     # Witness 6U-8: Unbuffered even n = 8 (26 qubits, L = 17, L_mid = 8, d = 3)
     enc_u8 = [("H2", (0, 8))] + [("CNOT", (0, j)) for j in range(1, 8)]
     gates_u8 = enc_u8 + [("Z", (0,))] + list(reversed(enc_u8))
@@ -4886,6 +5071,13 @@ class ExactClockFKTseitinModel:
         return res
 
     def eval_E(self, t, u, xm, zm):
+        """Fast shifted evaluator over affine coset z0 + ker(M_t^T ^ M_u^T).
+        Valid because for every k in ker(M_t^T ^ M_u^T), |bdry(A_t(k) ^ A_u(k))|
+        = |r_t(k) ^ r_u(k)| <= 2*floor(k/2) < mu(G, s_min), placing A_t(k) ^ A_u(k)
+        in the admissible band where chi is multiplicative. Hence the summand factor
+        on k is a {+1,-1}-valued character of the F_2-subspace ker, summing to 0 iff
+        nontrivial on some basis vector and to |ker| times its value at z0 otherwise.
+        """
         ph0 = (xm & zm).bit_count() & 3
         e_mask = (1 << self.E) - 1
         aE = xm & e_mask
@@ -5135,12 +5327,15 @@ def build_and_certify_thm7_psd(model, basis, max_deg, tag, prop_kernel_gates=())
             M_im[i][j] = ri
             M_re[j][i] = rr
             M_im[j][i] = -ri
+            # Genuine factorization-independence check: compare phase-normalized
+            # independently computed unshifted evaluations across repeated (t, u, P^dag Q)
+            unshifted_norm = mul_pair_by_i_pow((ur, ui), (-ph) & 3)
             pkey = (ti, tj, xp, zp)
             if pkey in prod_map:
-                check(prod_map[pkey] == (vr, vi), f"{tag}_repeated_prod_consistent_{i}_{j}")
+                check(prod_map[pkey] == unshifted_norm, f"{tag}_unshifted_repeated_prod_consistent_{i}_{j}")
                 repeated_prod_checks += 1
             else:
-                prod_map[pkey] = (vr, vi)
+                prod_map[pkey] = unshifted_norm
 
     R = hermitian_to_real_block(M_re, M_im)
     ok, rk, _ = certify_psd_ldlt(R, strict=False, label=f"{tag}_ldlt")
@@ -5972,7 +6167,9 @@ def run_check_09_prop1_structural_controls():
     q_v1 = 1 << (E4 + 1)
     q_out4 = 1 << (E4 + 4)
 
-    def k4_beta_overlap(beta, t_sel_l, t_sel_r, xm, zm):
+    # Verify the explicit indefinite 2x2 minor [[0, 1/272], [1/272, 1/34]]
+    # over ALL 8 odd-parity charge vectors b in F_2^4 on K_4!
+    def k4_beta_overlap(b_mask, beta, t_sel_l, t_sel_r, xm, zm):
         def state_set_and_list(t_sel):
             out_b = []
             for x in range(1 << E4):
@@ -5980,7 +6177,7 @@ def run_check_09_prop1_structural_controls():
                     y_mask = beta
                     o_bit = 0
                 else:
-                    y_mask = beta ^ 1
+                    y_mask = beta ^ b_mask
                     for v in range(4):
                         par = 0
                         for ei in k4_inc[v]:
@@ -6001,25 +6198,36 @@ def run_check_09_prop1_structural_controls():
                 re += 1 if ph == 0 else -1
         return Fraction(re) * inv_norm4
 
-    def eval_mix(tl, tr, xm, zm):
-        acc = Fraction(0)
-        for beta in range(16):
-            if lam_beta[beta] != 0:
-                acc = acc + lam_beta[beta] * k4_beta_overlap(beta, tl, tr, xm, zm)
-        return acc
+    odd_charges_checked = 0
+    g01 = Fraction(0)
+    ok_mix = True
+    for b_mask in range(16):
+        if (b_mask.bit_count() & 1) == 0:
+            continue
 
-    g00 = Fraction(2) * (eval_mix(0, 0, 0, 0) - eval_mix(0, 0, 0, q_v1))
-    g11 = Fraction(1, 2) * (eval_mix(1, 1, 0, 0) - eval_mix(1, 1, q_out4, 0))
-    g01 = Fraction(1, 2) * (
-        eval_mix(0, 1, q_v0, q_v1) - eval_mix(0, 1, q_v0 | q_out4, q_v1)
-        - eval_mix(0, 1, q_v0, 0) + eval_mix(0, 1, q_v0 | q_out4, 0)
-    )
-    check(
-        g00 == 0 and g01 == Fraction(1, 16 * 17) and g11 == Fraction(1, 34),
-        "c09_naive_mix_exact_2x2_entries",
-    )
-    ok_mix, _, _ = certify_psd_ldlt([[g00, g01], [g01, g11]], strict=False, label="c09_naive_mix_2x2")
-    check(not ok_mix, "c09_naive_mix_rejected_at_deg2")
+        def eval_mix(tl, tr, xm, zm):
+            acc = Fraction(0)
+            for beta in range(16):
+                if lam_beta[beta] != 0:
+                    acc = acc + lam_beta[beta] * k4_beta_overlap(b_mask, beta, tl, tr, xm, zm)
+            return acc
+
+        g00_b = Fraction(2) * (eval_mix(0, 0, 0, 0) - eval_mix(0, 0, 0, q_v1))
+        g11_b = Fraction(1, 2) * (eval_mix(1, 1, 0, 0) - eval_mix(1, 1, q_out4, 0))
+        g01_b = Fraction(1, 2) * (
+            eval_mix(0, 1, q_v0, q_v1) - eval_mix(0, 1, q_v0 | q_out4, q_v1)
+            - eval_mix(0, 1, q_v0, 0) + eval_mix(0, 1, q_v0 | q_out4, 0)
+        )
+        check(
+            g00_b == 0 and g01_b == Fraction(1, 16 * 17) and g11_b == Fraction(1, 34),
+            f"c09_naive_mix_exact_2x2_entries_b{b_mask}",
+        )
+        ok_b, _, _ = certify_psd_ldlt([[g00_b, g01_b], [g01_b, g11_b]], strict=False, label=f"c09_naive_mix_2x2_b{b_mask}")
+        check(not ok_b, f"c09_naive_mix_rejected_at_deg2_b{b_mask}")
+        g01 = g01_b
+        ok_mix = ok_b
+        odd_charges_checked += 1
+    check(odd_charges_checked == 8, "c09_naive_mix_all_8_odd_charges_checked")
 
     # 3. Serial Stage-1 H_e sweep balanced-cut 3-vs-3 overlap split on K_{3,3}
     _, k33_e = k33_graph()
