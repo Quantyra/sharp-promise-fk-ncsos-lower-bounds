@@ -5,21 +5,26 @@ Hierarchies: Constant-Degree Collapse of Reversible and Mirror-Clifford Circuits
 Versus Unconditional Linear Work-Degree Lower Bounds" (v1.0.0).
 
 Pure Python 3 standard library only; ZERO floating-point or complex literals or
-calls, ZERO true divisions (ast.Div), ZERO exponentiations (ast.Pow or pow()),
-and ZERO bare assert statements; exact rational (fractions.Fraction), exact
-cyclotomic Q(zeta_8), exact rational pivoted LDL^T PSD certification, and both
-AST and bytecode (`dis`) self-audits (with negative regression fixtures and a
-bootstrap fail-closed sentinel) throughout.
+direct ast.Name calls, ZERO true divisions (ast.Div), ZERO exponentiations
+(ast.Pow or pow()), and ZERO bare assert statements; exact rational
+(fractions.Fraction), exact cyclotomic Q(zeta_8), exact rational pivoted LDL^T
+PSD certification, and both AST and bytecode (`dis`, covering Python 3.11+
+BINARY_OP and legacy Python 3.10 division/power opcodes) self-audits (with
+negative regression fixtures and a bootstrap fail-closed sentinel) throughout.
 Must exit 0 identically under both Python 3.13.7 and Python 3.14.10 with
 `-O -u -B -W error` and `-u -B -W error`.
 
 Epistemic Honesty Boundary:
 - formal_coverage = 0 (no Lean/Coq/Isabelle kernel certification claimed).
-- Ordinary total-language BPP versus BQP remains STRICTLY OPEN.
-- Theorems 1, 2, 4 (parametric in Cheeger constant h(G)), 5 (parametric in
-  h(G)), 6 (zero external premises for all n >= 7), 7 (finite additive bound
-  for all finite connected simple k-regular graphs with k >= 3, m >= 4;
-  Omega(h(G)*n) for every fixed-k family), 8 (finite additive bound and
+- Ordinary total-language BPP versus BQP remains STRICTLY OPEN; sharp-promise
+  (beta = +/-1) verification is a restricted decision problem.
+- Theorems 1, 2, 4 (connected simple cubic 3-regular graphs, parametric in
+  Cheeger constant h(G)), 5 (connected simple cubic 3-regular graphs, standard
+  Heisenberg-wire hierarchy, parametric in h(G)), 6 (zero external premises
+  for all n >= 7 on BOTH the unbuffered Theorem-2 circuit E_n^dag Z_0 E_n and
+  the buffered rational/T-gate families), 7 (finite additive bound for all
+  finite connected simple k-regular graphs with k >= 3, m >= 4; Omega(h(G)*n)
+  for every fixed-k family), 8 (finite additive bound and
   (16/9)^{|M|} <= xi(psi_A) <= 2^m for all finite connected simple k-regular
   graphs; Omega(h(G)*n) and 2^{Theta(n)} extent for every fixed-k family),
   Theorem 3 (positive upper-bound certificates and tracked operator weights,
@@ -985,6 +990,12 @@ def run_check_00_contract():
 
     # 3. Full bytecode (`dis`) self-audit at BOTH optimize=0 and optimize=1
     forbidden_binops = frozenset(("/", "/=", "**", "**="))
+    legacy_forbidden_opnames = frozenset((
+        "BINARY_TRUE_DIVIDE",
+        "INPLACE_TRUE_DIVIDE",
+        "BINARY_POWER",
+        "INPLACE_POWER",
+    ))
 
     def scan_const(c_obj):
         if type(c_obj) is float or type(c_obj) is complex:
@@ -999,7 +1010,7 @@ def run_check_00_contract():
             or (instr.opname == "LOAD_COMMON_CONSTANT" and instr.argrepr == "AssertionError")
         )
 
-    bc_code_objs = 0
+    bc_code_objs_by_opt = {}
     bc_instrs = 0
     bc_bad_binop = 0
     bc_bad_const = 0
@@ -1007,9 +1018,10 @@ def run_check_00_contract():
     for opt_level in (0, 1):
         top_code = compile(tree, path, "exec", optimize=opt_level)
         stack = [top_code]
+        mode_objs = 0
         while stack:
             co = stack.pop()
-            bc_code_objs += 1
+            mode_objs += 1
             for cst in co.co_consts:
                 if isinstance(cst, types.CodeType):
                     stack.append(cst)
@@ -1017,17 +1029,28 @@ def run_check_00_contract():
                     bc_bad_const += scan_const(cst)
             for instr in dis.get_instructions(co):
                 bc_instrs += 1
-                if instr.opname == "BINARY_OP" and instr.argrepr in forbidden_binops:
+                if (
+                    (instr.opname == "BINARY_OP" and instr.argrepr in forbidden_binops)
+                    or instr.opname in legacy_forbidden_opnames
+                ):
                     bc_bad_binop += 1
                 elif is_assert_instr(instr):
                     bc_bad_assert += 1
+        bc_code_objs_by_opt[opt_level] = mode_objs
+
+    check(
+        bc_code_objs_by_opt[0] == bc_code_objs_by_opt[1],
+        "c00_bytecode_same_code_object_count_both_modes",
+    )
+    bc_code_objs_per_mode = bc_code_objs_by_opt[0]
+    bc_code_objs = bc_code_objs_by_opt[0] + bc_code_objs_by_opt[1]
 
     # Positive control: verify bytecode assertion detector catches `assert False` on Python 3.13 & 3.14+
     ctrl_assert_co = compile("assert False", "<c00_assert_ctrl>", "exec", optimize=0)
     ctrl_assert_hits = sum(1 for instr in dis.get_instructions(ctrl_assert_co) if is_assert_instr(instr))
     check(ctrl_assert_hits >= 1, "c00_bytecode_assert_detector_positive_control")
 
-    check(bc_code_objs >= 100 and bc_instrs >= 5000, "c00_bytecode_audit_nontrivial")
+    check(bc_code_objs_per_mode >= 100 and bc_instrs >= 5000, "c00_bytecode_audit_nontrivial")
     check(bc_bad_binop == 0, "c00_bytecode_zero_div_or_pow_ops")
     check(bc_bad_const == 0, "c00_bytecode_zero_float_or_complex_consts")
     check(bc_bad_assert == 0, "c00_bytecode_zero_assert_ops")
@@ -1061,7 +1084,8 @@ def run_check_00_contract():
     return {
         "sha256": digest,
         "ast_nodes": ast_nodes,
-        "bytecode_code_objects": bc_code_objs,
+        "bytecode_code_objects_per_mode": bc_code_objs_per_mode,
+        "bytecode_code_objects_aggregate": bc_code_objs,
     }
 
 
@@ -1739,6 +1763,49 @@ def run_check_03_thm3_positive_upper_bounds():
         target_hzh[i][i] = target_hzh[i][i] - Q8(lam_1)
     check(recon_hzh == target_hzh, "c03_p1_hzh_exact_deg1_sos_identity")
 
+    # Explicit degree-1 Heisenberg-wire algebraic ideal refutation replay for C = H Z H:
+    # Generators (each degree 1):
+    #   G_in  = Z_0^(0) - I          (left-ideal input boundary)
+    #   G_1   = X_0^(1) - Z_0^(0)    (layer 1 Hadamard: H^dag X H = Z)
+    #   G_2   = X_0^(2) + X_0^(1)    (layer 2 Z gate: Z^dag X Z = -X)
+    #   G_3   = Z_0^(3) - X_0^(2)    (layer 3 Hadamard: H^dag Z H = X)
+    #   G_out = Z_0^(3) - I          (left-ideal false-output boundary)
+    # Exact refutation: 2 I = -G_out + G_3 + G_2 - G_1 - G_in (unreduced degree 1 <= 2*1).
+    hzh_gens = [
+        ("G_out", Fraction(-1), {(("Z", 0, 3),): Fraction(1), (): Fraction(-1)}),
+        ("G_3", Fraction(1), {(("Z", 0, 3),): Fraction(1), (("X", 0, 2),): Fraction(-1)}),
+        ("G_2", Fraction(1), {(("X", 0, 2),): Fraction(1), (("X", 0, 1),): Fraction(1)}),
+        ("G_1", Fraction(-1), {(("X", 0, 1),): Fraction(1), (("Z", 0, 0),): Fraction(-1)}),
+        ("G_in", Fraction(-1), {(("Z", 0, 0),): Fraction(1), (): Fraction(-1)}),
+    ]
+    hzh_sum = {}
+    hzh_max_unred_deg = 0
+    for gname, coeff, gpoly in hzh_gens:
+        gdeg = max(len(w) for w in gpoly)
+        check(gdeg == 1, f"c03_p1_hzh_wire_gen_deg1_{gname}")
+        if gdeg > hzh_max_unred_deg:
+            hzh_max_unred_deg = gdeg
+        for w, c in gpoly.items():
+            nv = hzh_sum.get(w, Fraction(0)) + coeff * c
+            if nv == 0:
+                hzh_sum.pop(w, None)
+            else:
+                hzh_sum[w] = nv
+    check(hzh_sum == {(): Fraction(2)} and hzh_max_unred_deg == 1, "c03_p1_hzh_heisenberg_deg1_refutation")
+    # Negative controls: deleting any single generator breaks 2I
+    for drop_idx, (drop_name, _, _) in enumerate(hzh_gens):
+        part_sum = {}
+        for j_idx, (_, coeff, gpoly) in enumerate(hzh_gens):
+            if j_idx == drop_idx:
+                continue
+            for w, c in gpoly.items():
+                nv = part_sum.get(w, Fraction(0)) + coeff * c
+                if nv == 0:
+                    part_sum.pop(w, None)
+                else:
+                    part_sum[w] = nv
+        check(part_sum != {(): Fraction(2)}, f"c03_p1_hzh_heisenberg_drop_{drop_name}_fails")
+
     # (P2) 3-qubit CCZ gadgets: tracked weight 3 UB, Q(sqrt(2)) FK cert, & level-2 unred deg-4 refutation
     st_ccz = [Q8_ONE] + [Q8_ZERO] * 7
     for q in range(3):
@@ -2213,13 +2280,15 @@ def run_check_03_thm3_positive_upper_bounds():
                     arr[j + h] = u_v - v_v
             h = step
 
-    ckz_deriv_pauli_wt = {}
+    ckz_deriv_fourier_deg = {}
+    ckz_conj_pauli_wt = {}
     ckz_deriv_top_coeff = {}
     for k in range(2, 9):
         dim_k = 1 << k
         all_y = dim_k - 1
         dim_2k = 1 << (2 * k)
         i_range = range(k) if k <= 5 else (0,)
+        measured_fdeg_k = None
         measured_wt_k = None
         measured_top_k = None
         for i_wire in i_range:
@@ -2233,9 +2302,13 @@ def run_check_03_thm3_positive_upper_bounds():
                     f1 = ((x & y_flip).bit_count() + (1 if y_flip == all_y else 0)) & 1
                     vals[x_shift | y] = -1 if (f0 ^ f1) else 1
             fwht_int(vals)
+            max_fdeg_meas = 0
             max_w_meas = 0
             for m_mask, w_int in enumerate(vals):
                 if w_int != 0:
+                    w_fourier = m_mask.bit_count()
+                    if w_fourier > max_fdeg_meas:
+                        max_fdeg_meas = w_fourier
                     w_pauli = (m_mask | bit_i).bit_count()
                     if w_pauli > max_w_meas:
                         max_w_meas = w_pauli
@@ -2243,14 +2316,19 @@ def run_check_03_thm3_positive_upper_bounds():
             top_coeff = Fraction(vals[top_mask], dim_2k)
             expected_top = Fraction(1 if (k & 1) == 0 else -1, 1 << (k - 2))
             check(top_coeff == expected_top, f"c03_p4_fwht_deriv_top_k{k}_i{i_wire}")
-            check(max_w_meas == k + 1, f"c03_p4_fwht_deriv_measured_wt_k{k}_i{i_wire}")
+            check(max_fdeg_meas == k, f"c03_p4_fwht_deriv_fourier_deg_k{k}_i{i_wire}")
+            check(max_w_meas == k + 1, f"c03_p4_fwht_conj_op_wt_k{k}_i{i_wire}")
+            measured_fdeg_k = max_fdeg_meas
             measured_wt_k = max_w_meas
             measured_top_k = str(top_coeff)
-        ckz_deriv_pauli_wt[k] = measured_wt_k
+        ckz_deriv_fourier_deg[k] = measured_fdeg_k
+        ckz_conj_pauli_wt[k] = measured_wt_k
         ckz_deriv_top_coeff[k] = measured_top_k
 
     return {
         "p1_clifford_deg_ub": 1,
+        "p1_hzh_heisenberg_replay_terms": len(hzh_gens),
+        "p1_hzh_heisenberg_max_unred_deg": hzh_max_unred_deg,
         "p2_ccz_tracked_wt_ub": 3,
         "p2_ccz_level2_terms": len(ccz_l2_terms),
         "p2_ccz_level2_max_unred_deg": ccz_l2_max_unred_deg,
@@ -2259,7 +2337,9 @@ def run_check_03_thm3_positive_upper_bounds():
         "p3_cs_inv_m2": str(inv_m2_cs.a),
         "p4_rotteler_6q_max_deg_ub": max(rott_step_degs),
         "p4_rotteler_4_neg_controls": neg_controls_passed,
-        "p4_fwht_deriv_wt_k2_to_8": ckz_deriv_pauli_wt,
+        "p4_fwht_deriv_fourier_deg_k2_to_8": ckz_deriv_fourier_deg,
+        "p4_fwht_conj_op_wt_k2_to_8": ckz_conj_pauli_wt,
+        "p4_fwht_wire_coverage": "all_i_for_k2..5_and_i0_for_k6..8",
     }
 
 
@@ -2675,12 +2755,16 @@ def verify_tseitin_psd_moment_matrix(model, s_min, degree, run_full_ldlt_limit=1
 
 def run_check_04_thm4_heisenberg_clifford_tseitin():
     """Theorem 4: Multi-Layer Heisenberg-Wire ncSoS lower bound on pure-Clifford
-    C_Tseitin(G, b) over connected simple 3-regular graphs (m >= 4).
+    C_Tseitin(G, b) over connected simple cubic (3-regular) graphs (m >= 4).
     Step-0 pre-normal-form contractions include untouched wires, initial Hadamard
     sector swap (Z_e^(0) <-> X_e^(1), X_e^(0) <-> Z_e^(1)), and signed degree-1
     vertex charge-flip contraction Z_{v,post} = (-1)^{b_v} r_v, X_{v,post} = X_{v,pre}.
-    Exact integer cutoff: 8d < a := min(h(G), 1)*(floor(m/4) + 1) <=> d <= ceil(a/8) - 1.
+    Explicit sufficient integer feasibility range: 8d < a := min(h(G), 1)*(floor(m/4) + 1)
+    <=> d <= ceil(a/8) - 1.
     Rank-1 PSD blocks have exact conjugation conj(u) u^T = v v^dag (v = conj(u)).
+    Note: The finite structural controls on Petersen (m=10, theorem floor(m/4)=2) and
+    Heawood (m=14, theorem floor(m/4)=3) use modified active-set cutoffs s_min=4/3/5
+    and selected/condensed operator bases outside the asymptotic theorem cutoff.
     """
     m_k, e_k = k33_graph()
     _, h_k = compute_exact_graph_expansion(m_k, e_k)
@@ -2810,9 +2894,11 @@ def run_check_04_thm4_heisenberg_clifford_tseitin():
 
     return {
         "cheeger": {"K33": str(h_k), "Petersen": str(h_p), "Heawood": str(h_h)},
-        "w1_petersen_elem_d1": w1,
-        "w2_petersen_cond_d2": w2,
-        "w3_heawood_cond_d3_zblock": {
+        "w1_petersen_elem_d1_smin4_ctrl": w1,
+        "w2_petersen_cond_d2_smin3_ctrl": w2,
+        "w3_heawood_cond_d3_smin5_zblock_ctrl": {
+            "s_min_used": s_min_h,
+            "theorem_s_min": m_h // 4,
             "min_supp_lb": best_h,
             "z_table_wt6_size": len(z_tab_h3),
             "z_only_ldlt_dim": nh,
@@ -2828,11 +2914,15 @@ def run_check_04_thm4_heisenberg_clifford_tseitin():
 # ============================================================================
 
 def run_check_05_thm5_heisenberg_nonclifford_tseitin():
-    """Theorem 5: Non-Clifford Toffoli-Tseitin C_NL_Tseitin(G, b) under Multi-Layer
-    Heisenberg-Wire ncSoS via time-indexed linear *-homomorphism T (deg T(P) <= 4*deg P,
-    D = 4d + 4). Exact feasible-degree cutoff d <= ceil(a/32) - 2 (distinct from the
-    uniform contrapositive 64*r >= a for any refutation degree r >= 1, with growing
-    feasible degree when h(G)*n -> infinity on bounded-degree expanders).
+    """Theorem 5: Non-Clifford Toffoli-Tseitin C_NL_Tseitin(G, b) over connected
+    simple cubic (3-regular) graphs (m >= 4) under standard Multi-Layer
+    Heisenberg-Wire ncSoS (ordinary layer-wise Pauli algebra + elementary gate
+    relations + input/false-output left-ideal constraints; no free cross-layer
+    commutation strengthening claimed) via time-indexed linear *-homomorphism T
+    (deg T(P) <= 4*deg P, D = 4d + 4). Explicit sufficient integer feasibility
+    range: d <= ceil(a/32) - 2 (distinct from the uniform contrapositive
+    64*r >= a for any refutation degree r >= 1, with growing feasible degree
+    when h(G)*n -> infinity on cubic expanders).
     Intermediate stabilizer extent satisfies (16/9)^{|M|} <= xi <= 2^m via single-qubit
     computational-basis projectors Pi_r = |r><r|_{E - M} x I and Bravyi et al. (2018)
     Prop. 1 & Eq. 31.
@@ -3197,6 +3287,8 @@ def run_check_05_thm5_heisenberg_nonclifford_tseitin():
         "wmid_max_1q_deg_expansion": max_wmid_1q_deg,
         "meas_8_of_8_to_ccz": True,
         "nl_selected_basis_size": B_nl,
+        "nl_max_phys_edge_support": max_phys,
+        "nl_max_logical_edge_blocks": max_logical,
         "nl_ldlt_dim": 2 * B_nl,
         "nl_ldlt_rank": rk_nl,
     }
@@ -3750,7 +3842,199 @@ def verify_dw_fk_hamiltonian_zero(model, degree):
     return prop_checked, prop_omitted
 
 
+def verify_dw_fk_unbuffered_seam_invariant(model, degree, n_data):
+    """Verify Theorem 6(a) unbuffered single-Z_0 Mirror-GHZ trajectory structure
+    and Hamming-weight seam factorization-independence inequality:
+      s(t) = min(t, L - t), L = 2*n_data + 1, L_mid = n_data,
+      wt(P_w) <= 2*degree - (n_data + 1 - min(s(t1), s(t2))) <= min(s(t1), s(t2)) - 2
+    for all disagreement-eligible interior time pairs (t1, t2) in [n+1-d, n+d]^2.
+    """
+    L = model.L
+    n_w = model.n_work
+    check(n_w == n_data + 1 and L == 2 * n_data + 1 and model.L_mid == n_data, "c06_unbuf_params")
+    anc_mask = 1
+    bit_q0 = 1 << n_data
+
+    # Check boundary states t=0 and t=L
+    check(model.phi[0] == {0: Fraction(1)} and model.chi[0] == {bit_q0: Fraction(1)}, "c06_unbuf_t0")
+    check(model.phi[L] == {bit_q0: Fraction(1)} and model.chi[L] == {0: Fraction(1)}, "c06_unbuf_tL")
+
+    # Check EVERY interior state t in 1..L-1 has exact data string w^(s(t)) = 1^{s(t)} 0^{n-s(t)}
+    w_masks = {}
+    for t in range(1, L):
+        s_t = t if t <= n_data else (L - t)
+        # qubits 0..s_t-1 are set to 1; qubit q is at bit (n_w - 1 - q) = (n_data - q)
+        w_t = 0
+        for q in range(s_t):
+            w_t |= (1 << (n_data - q))
+        w_masks[t] = w_t
+        exp_supp = frozenset((0, anc_mask, w_t, w_t | anc_mask))
+        p_t = model.phi[t]
+        c_t = model.chi[t]
+        check(frozenset(p_t.keys()) == exp_supp, f"c06_unbuf_phi_supp_n{n_data}_t{t}")
+        check(frozenset(c_t.keys()) == exp_supp, f"c06_unbuf_chi_supp_n{n_data}_t{t}")
+        a0 = p_t[0]
+        a1 = p_t[w_t]
+        exp_sign = Fraction(1, 2) if t <= n_data else Fraction(-1, 2)
+        check(a0 == Fraction(1, 2) and a1 == exp_sign, f"c06_unbuf_phi_amp_n{n_data}_t{t}")
+        check(p_t[anc_mask] == a0 and p_t[w_t | anc_mask] == a1, f"c06_unbuf_phi_anc_n{n_data}_t{t}")
+        check(c_t[0] == a0 and c_t[anc_mask] == a0, f"c06_unbuf_chi_0_n{n_data}_t{t}")
+        check(c_t[w_t] == -a1 and c_t[w_t | anc_mask] == -a1, f"c06_unbuf_chi_neg_n{n_data}_t{t}")
+
+    def sparse_mat_elem_rat(st_left, st_right, xw, zw):
+        acc_r = Fraction(0)
+        acc_i = Fraction(0)
+        for s, amp in st_right.items():
+            ph, s2 = apply_pauli_to_basis((xw, zw), s)
+            if s2 in st_left:
+                p = st_left[s2] * amp
+                if ph == 0:
+                    acc_r = acc_r + p
+                elif ph == 1:
+                    acc_i = acc_i + p
+                elif ph == 2:
+                    acc_r = acc_r - p
+                else:
+                    acc_i = acc_i - p
+        return (acc_r, acc_i)
+
+    # Check seam invariance across all disagreement-eligible pairs (t1, t2) in [n+1-d, n+d]^2,
+    # including BOTH diagonal x_w in {0, anc_mask} AND off-diagonal nonzero-to-nonzero
+    # x_w in {w_{t1} ^ w_{t2}, (w_{t1} ^ w_{t2}) | anc_mask}!
+    t_lo = n_data + 1 - degree
+    t_hi = n_data + degree
+    tested = 0
+    nonzero = 0
+    offdiag_nz = 0
+    for t1 in range(t_lo, t_hi + 1):
+        s1 = t1 if t1 <= n_data else (L - t1)
+        for t2 in range(t_lo, t_hi + 1):
+            s2 = t2 if t2 <= n_data else (L - t2)
+            s_min_pair = s1 if s1 <= s2 else s2
+            budget = 2 * degree - (n_data + 1 - s_min_pair)
+            check(budget <= s_min_pair - 2, f"c06_unbuf_budget_lt_smin_n{n_data}_{t1}_{t2}")
+            dx = w_masks[t1] ^ w_masks[t2]
+            x_cands = [0, anc_mask]
+            if dx != 0:
+                x_cands.append(dx)
+                x_cands.append(dx | anc_mask)
+            for xw in x_cands:
+                if xw.bit_count() > budget:
+                    continue
+                for zw in range(1 << n_w):
+                    if pauli_weight(xw, zw) > budget:
+                        continue
+                    vF = sparse_mat_elem_rat(model.phi[t1], model.phi[t2], xw, zw)
+                    vB = sparse_mat_elem_rat(model.chi[t1], model.chi[t2], xw, zw)
+                    check(vF == vB, f"c06_unbuf_seam_eq_n{n_data}_t{t1}_{t2}_{xw}_{zw}")
+                    tested += 1
+                    if vF[0] != 0 or vF[1] != 0:
+                        nonzero += 1
+                        if dx != 0 and (xw & ~anc_mask) == dx:
+                            offdiag_nz += 1
+    check(offdiag_nz > 0, f"c06_unbuf_has_nonzero_offdiag_wt_transition_n{n_data}")
+    return tested, nonzero, offdiag_nz
+
+
 def run_check_06_thm6_domain_wall_fk():
+    # ========================================================================
+    # Part (a): UNBUFFERED single-Z_0 Mirror-GHZ C_GHZ(n) = E_n^dag Z_0 E_n
+    # (L = 2n + 1, literally identical to Theorem 2(3)!) for n = 7, 8, 9
+    # ========================================================================
+    # Witness 6U-7: Unbuffered n = 7 (23 qubits, L = 15, L_mid = 7, d = 3)
+    enc_u7 = [("H2", (0, 7))] + [("CNOT", (0, j)) for j in range(1, 7)]
+    gates_u7 = enc_u7 + [("Z", (0,))] + list(reversed(enc_u7))
+    check(len(gates_u7) == 15, "c06_u7_L15")
+    fk_u7 = DomainWallFKGramSum(8, gates_u7, L_mid=7, use_q8=False)
+    u7_ok, u7_om = verify_dw_fk_hamiltonian_zero(fk_u7, degree=3)
+    check(u7_ok == 15 and u7_om == 0, "c06_u7_all_15_5local_Hprop_zero_0_omitted")
+    u7_seam, u7_nz, u7_off_nz = verify_dw_fk_unbuffered_seam_invariant(fk_u7, degree=3, n_data=7)
+
+    # Seam-straddling 36-op (72x72 realified) PSD submatrix + algebraic collision audit on unbuffered n=7
+    def cbit_u7(c_1based):
+        return 1 << (fk_u7.L - c_1based)
+
+    def wbit_u7(q_0based):
+        return 1 << (7 - q_0based)
+
+    sub_u7_ops = [
+        (0, 0, 0, 0),
+        (0, wbit_u7(0), 0, 0), (wbit_u7(0), 0, 0, 0), (0, wbit_u7(1), 0, 0), (0, wbit_u7(2), 0, 0),
+        (0, wbit_u7(3), 0, 0), (0, wbit_u7(4), 0, 0),
+        (0, 0, cbit_u7(6), 0), (0, 0, cbit_u7(7), 0), (0, 0, cbit_u7(8), 0), (0, 0, cbit_u7(9), 0), (0, 0, cbit_u7(10), 0),
+        (0, 0, 0, cbit_u7(7)), (0, 0, 0, cbit_u7(8)), (0, 0, 0, cbit_u7(9)),
+        (0, 0, cbit_u7(8), cbit_u7(8)),
+        (0, wbit_u7(0), cbit_u7(8), 0),
+        (0, wbit_u7(0), cbit_u7(8), cbit_u7(8)),
+        (0, wbit_u7(0), cbit_u7(8), cbit_u7(7)),
+        (0, wbit_u7(0), cbit_u7(8), cbit_u7(9)),
+        (0, 0, cbit_u7(7) | cbit_u7(8), 0),
+        (0, 0, cbit_u7(8) | cbit_u7(9), 0),
+        (0, wbit_u7(1), cbit_u7(7) | cbit_u7(8), 0),
+        (0, wbit_u7(2), cbit_u7(7) | cbit_u7(8), 0),
+        (0, 0, cbit_u7(7) | cbit_u7(8) | cbit_u7(9), 0),
+        (0, wbit_u7(1) | wbit_u7(2), 0, cbit_u7(8)),
+        (wbit_u7(6), 0, cbit_u7(7) | cbit_u7(8), 0),
+        (0, wbit_u7(0) | wbit_u7(1) | wbit_u7(2), 0, 0),
+        (wbit_u7(0) | wbit_u7(1) | wbit_u7(2), 0, 0, 0),
+        (0, wbit_u7(0), 0, cbit_u7(1)),
+        (0, wbit_u7(0), 0, cbit_u7(15)),
+        (0, 0, 0, cbit_u7(1)), (0, 0, 0, cbit_u7(15)),
+        (0, 0, cbit_u7(1), 0), (0, 0, cbit_u7(15), 0),
+        (wbit_u7(1), wbit_u7(0), cbit_u7(2), 0),
+    ]
+    for op in sub_u7_ops:
+        check(pauli_weight(op[0], op[1]) + pauli_weight(op[2], op[3]) <= 3, f"c06_u7_sub_wt_le_3_{op}")
+    Bu7 = len(sub_u7_ops)
+    check(Bu7 == 36, "c06_u7_sub_basis_36")
+    vFu7 = [fk_u7.apply_op_to_branch(fk_u7.phi, op, True) for op in sub_u7_ops]
+    vBu7 = [fk_u7.apply_op_to_branch(fk_u7.chi, op, False) for op in sub_u7_ops]
+    Mu7_re = [[Fraction(0)] * Bu7 for _ in range(Bu7)]
+    Mu7_im = [[Fraction(0)] * Bu7 for _ in range(Bu7)]
+    pu7_map = {}
+    pu7_coll = 0
+    for i in range(Bu7):
+        for j in range(Bu7):
+            ipF = fk_u7.inner_vecs(vFu7[i], vFu7[j])
+            ipB = fk_u7.inner_vecs(vBu7[i], vBu7[j])
+            vr, vi = ipF[0] + ipB[0], ipF[1] + ipB[1]
+            Mu7_re[i][j] = vr
+            Mu7_im[i][j] = vi
+            ph_w, (pxw, pzw) = pauli_mul((sub_u7_ops[i][0], sub_u7_ops[i][1]), (sub_u7_ops[j][0], sub_u7_ops[j][1]))
+            ph_c, (pxc, pzc) = pauli_mul((sub_u7_ops[i][2], sub_u7_ops[i][3]), (sub_u7_ops[j][2], sub_u7_ops[j][3]))
+            cr, ci = mul_pair_by_i_pow((vr, vi), -(ph_w + ph_c))
+            pkey = (pxw, pzw, pxc, pzc)
+            if pkey in pu7_map:
+                check(pu7_map[pkey] == (cr, ci), f"c06_u7_alg_consistent_{i}_{j}")
+                pu7_coll += 1
+            else:
+                pu7_map[pkey] = (cr, ci)
+    check(pu7_coll > 20, "c06_u7_nontrivial_alg_collisions")
+    Ru7 = hermitian_to_real_block(Mu7_re, Mu7_im)
+    ok_ru7, rk_ru7, _ = certify_psd_ldlt(Ru7, strict=False, label="c06_u7_d3_ldlt")
+    check(ok_ru7, "c06_u7_d3_psd")
+
+    # Witness 6U-8: Unbuffered even n = 8 (26 qubits, L = 17, L_mid = 8, d = 3)
+    enc_u8 = [("H2", (0, 8))] + [("CNOT", (0, j)) for j in range(1, 8)]
+    gates_u8 = enc_u8 + [("Z", (0,))] + list(reversed(enc_u8))
+    check(len(gates_u8) == 17, "c06_u8_L17")
+    fk_u8 = DomainWallFKGramSum(9, gates_u8, L_mid=8, use_q8=False)
+    u8_ok, u8_om = verify_dw_fk_hamiltonian_zero(fk_u8, degree=3)
+    check(u8_ok == 17 and u8_om == 0, "c06_u8_all_17_5local_Hprop_zero_0_omitted")
+    u8_seam, u8_nz, u8_off_nz = verify_dw_fk_unbuffered_seam_invariant(fk_u8, degree=3, n_data=8)
+
+    # Witness 6U-9: Unbuffered n = 9 at d = 4 (29 qubits, L = 19, L_mid = 9, d = 4)
+    enc_u9 = [("H2", (0, 9))] + [("CNOT", (0, j)) for j in range(1, 9)]
+    gates_u9 = enc_u9 + [("Z", (0,))] + list(reversed(enc_u9))
+    check(len(gates_u9) == 19, "c06_u9_L19")
+    fk_u9 = DomainWallFKGramSum(10, gates_u9, L_mid=9, use_q8=False)
+    u9_ok, u9_om = verify_dw_fk_hamiltonian_zero(fk_u9, degree=4)
+    check(u9_ok == 19 and u9_om == 0, "c06_u9_all_19_5local_Hprop_zero_0_omitted")
+    u9_seam, u9_nz, u9_off_nz = verify_dw_fk_unbuffered_seam_invariant(fk_u9, degree=4, n_data=9)
+
+    # ========================================================================
+    # Part (b): Buffered & Partial-Locality Controls (Witnesses 6A..6E)
+    # ========================================================================
     # Witness 6A: Full degree-1 moment matrix control (n_data = 3, 11 qubits, 34 ops)
     n_data1 = 3
     n_w1 = 4
@@ -3915,6 +4199,28 @@ def run_check_06_thm6_domain_wall_fk():
     seam_8_tested, seam_8_nz = verify_dw_fk_seam_invariant(fk8, degree=3, n_data=n_data8, has_ancilla=True)
 
     return {
+        "w6u_unbuf_n7_d3_23q": {
+            "L": 15,
+            "Hprop_checked": u7_ok,
+            "sub_rank": rk_ru7,
+            "seam_tested": u7_seam,
+            "seam_nz": u7_nz,
+            "offdiag_nz": u7_off_nz,
+        },
+        "w6u_unbuf_n8_d3_26q": {
+            "L": 17,
+            "Hprop_checked": u8_ok,
+            "seam_tested": u8_seam,
+            "seam_nz": u8_nz,
+            "offdiag_nz": u8_off_nz,
+        },
+        "w6u_unbuf_n9_d4_29q": {
+            "L": 19,
+            "Hprop_checked": u9_ok,
+            "seam_tested": u9_seam,
+            "seam_nz": u9_nz,
+            "offdiag_nz": u9_off_nz,
+        },
         "w6a_d1_n3": {"full_basis": B1, "ldlt_rank": rk_r1, "Hprop_checked": prop_ok_1, "seam_tested": seam_1_tested},
         "w6b_d3_n7_27q": {"Hprop_checked": prop_ok_3, "sub_rank": rk_r3, "seam_tested": seam_3_tested, "seam_nz": seam_3_nz},
         "w6c_d2_n5_4T": {"magic_inv_m2": str(inv_m2_t6.a), "Hprop_checked": prop_ok_t, "seam_tested": seam_t5_tested},
@@ -5777,7 +6083,10 @@ def main():
     print(f"python_version      : {sys.version.split()[0]}")
     print(f"source_sha256       : {c00['sha256']}")
     print(f"ast_nodes           : {c00['ast_nodes']} (0 float/complex, 0 ast.Div, 0 ast.Pow, 0 pow(), 0 bare assert)")
-    print(f"bytecode_code_objs  : {c00['bytecode_code_objects']} (optimize=0 and optimize=1 audited)")
+    print(
+        f"bytecode_code_objs  : {c00['bytecode_code_objects_per_mode']} per mode / "
+        f"{c00['bytecode_code_objects_aggregate']} aggregate (optimize=0 and optimize=1 audited)"
+    )
     print(f"formal_coverage     : {PREPRINT_METADATA['formal_coverage']}")
     print(f"ordinary_bpp_vs_bqp : {PREPRINT_METADATA['ordinary_bpp_vs_bqp']}")
     print(f"[Check 01 Thm 1]    : {c01}")
