@@ -1,6 +1,6 @@
 cff-version: "1.2.0"
 message: "Please cite this informal preprint when using these results. Sharp-promise verification is a restricted decision problem; ordinary BPP versus BQP remains strictly open; not Lean-certified or peer-reviewed."
-title: "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-Clifford Circuits Versus Unconditional Linear Work-Degree Lower Bounds"
+title: "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-GHZ Circuits Versus Unconditional Linear Work-Degree Lower Bounds"
 authors:
   - family-names: Fredriksen
     given-names: Daniel
@@ -14,7 +14,7 @@ date-released: "2026-12-18"
 
 preferred-citation:
   type: unpublished
-  title: "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-Clifford Circuits Versus Unconditional Linear Work-Degree Lower Bounds"
+  title: "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-GHZ Circuits Versus Unconditional Linear Work-Degree Lower Bounds"
   authors:
     - family-names: Fredriksen
       given-names: Daniel

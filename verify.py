@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exact Zero-Float Pure-Stdlib Verifier for the Standalone Preprint:
 "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS
-Hierarchies: Constant-Degree Collapse of Reversible and Mirror-Clifford Circuits
+Hierarchies: Constant-Degree Collapse of Reversible and Mirror-GHZ Circuits
 Versus Unconditional Linear Work-Degree Lower Bounds" (v1.0.0).
 
 Pure Python 3 standard library only; ZERO floating-point or complex literals or
@@ -22,11 +22,12 @@ Epistemic Honesty Boundary:
   finite witnesses, exact algebraic identities, ordered-word replays,
   combinatorial/spectral expansion bounds, selected principal submatrices,
   and structural controls supporting Theorems 1-8, Corollary 1, and
-  Proposition 1 (Check 04 intentionally uses modified active-set cutoffs
-  outside the asymptotic theorem range as finite structural controls, and
-  Check 08 evaluates K_{5,5} Hamiltonian energy/frame transfer without building
-  a PSD submatrix); universal quantification over infinite circuit and graph
-  families is established by the proofs in manuscript.tex.
+  Proposition 1 (Check 04 and Check 05 intentionally use modified active-set
+  cutoffs and selected/condensed bases outside the asymptotic theorem range as
+  finite structural controls, and Check 08 evaluates K_{5,5} Hamiltonian
+  energy/frame transfer without building a PSD submatrix); universal
+  quantification over infinite circuit and graph families is established by the
+  proofs in manuscript.tex.
 """
 
 import ast
@@ -41,7 +42,7 @@ from time import monotonic_ns
 PREPRINT_METADATA = {
     "title": (
         "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS "
-        "Hierarchies: Constant-Degree Collapse of Reversible and Mirror-Clifford Circuits "
+        "Hierarchies: Constant-Degree Collapse of Reversible and Mirror-GHZ Circuits "
         "Versus Unconditional Linear Work-Degree Lower Bounds"
     ),
     "version": "1.0.0",
@@ -2969,6 +2970,37 @@ def run_check_04_thm4_heisenberg_clifford_tseitin():
         "c04_w1_separate_mult_and_quad_counts",
     )
 
+    # Explicit signed-residual regression (Theorem 4 Step 6): distinguish unsigned
+    # support r_Z from sign rho = (-1)^{b_v} on charged constraint A_0_3 (b_0 = 1)
+    # versus uncharged constraint A_1_3 (b_1 = 0) in elementary Petersen model.
+    z_tab_elem = mod_p_elem.build_local_character_table(s_min=4, max_wt=3)
+    c_map_elem = {lbl: (cm, rhs) for cm, rhs, _, lbl in mod_p_elem.z_constraints}
+    cm_a03, rhs_a03 = c_map_elem["A_0_3"]
+    cm_a13, rhs_a13 = c_map_elem["A_1_3"]
+    check(rhs_a03 == 1 and rhs_a13 == 0, "c04_charged_a03_rhs1_a13_rhs0")
+    for lbl_chk, cm_chk, exp_neg in (("A_0_3", cm_a03, 1), ("A_1_3", cm_a13, 0)):
+        px, pz, pn = 0, 0, 0
+        for wi in range(len(mod_p_elem.z_wire_names)):
+            if (cm_chk >> wi) & 1:
+                wx, wz, wn = mod_p_elem.z_wire_phi[wi]
+                px ^= wx
+                pz ^= wz
+                pn ^= wn
+        check((px, pz, pn) == (0, 0, exp_neg), f"c04_unsigned_pullback_{lbl_chk}")
+        check(cm_chk in z_tab_elem and z_tab_elem[cm_chk] == exp_neg, f"c04_chi_loc_matches_rho_{lbl_chk}")
+    # Non-vacuous multiplier test: M(u) = w_1 y_{v0} (E = +1), R = rho M(r_Z) with rho = -1,
+    # M(u ^ r_Z) = w_1 u_{0,2} z_{e2} (E = -1), so E[M(u) R] = rho * E[M(u ^ r_Z)] = (-1)*(-1) = +1 = E[M(u)].
+    u_w1_y0 = (1 << mod_p_elem.z_wire_idx["w_1"]) | (1 << mod_p_elem.z_wire_idx["y_v0"])
+    u_shifted = u_w1_y0 ^ cm_a03
+    check(u_w1_y0.bit_count() == 2 and u_shifted.bit_count() == 3, "c04_charged_mult_weights")
+    check(u_w1_y0 in z_tab_elem and u_shifted in z_tab_elem, "c04_charged_mult_both_in_table")
+    val_u = -1 if z_tab_elem[u_w1_y0] else 1
+    val_ur = -1 if z_tab_elem[u_shifted] else 1
+    rho_a03 = -1 if rhs_a03 else 1
+    chi_a03 = -1 if z_tab_elem[cm_a03] else 1
+    check(val_u == 1 and val_ur == -1 and rho_a03 == -1 and chi_a03 == -1, "c04_charged_mult_nonvacuous_signs")
+    check(rho_a03 * val_ur == val_u and val_u - rho_a03 * val_ur == 0, "c04_charged_residual_invariance")
+
     # Witness 2: Petersen condensed d = 2
     mod_p_cond = TseitinHeisenbergModel(m_p, e_p, mode="condensed")
     w2 = verify_tseitin_psd_moment_matrix(mod_p_cond, s_min=3, degree=2, run_full_ldlt_limit=70)
@@ -3055,6 +3087,7 @@ def run_check_04_thm4_heisenberg_clifford_tseitin():
 
     return {
         "cheeger": {"K33": str(h_k), "Petersen": str(h_p), "Heawood": str(h_h)},
+        "charged_a03_regression_passed": True,
         "w1_petersen_elem_d1_smin4_ctrl": w1,
         "w2_petersen_cond_d2_smin3_ctrl": w2,
         "w3_heawood_cond_d3_smin5_zblock_ctrl": {
@@ -3278,7 +3311,9 @@ def run_check_05_thm5_heisenberg_nonclifford_tseitin():
         (2, 0): Q8_HALF, (2, 1): Q8_HALF, (6, 0): Q8_HALF, (6, 1): -Q8_HALF,
     }, "c05_w3_conj_xB_exact")
 
-    # Selected 43-operator dyadic rational PSD moment matrix M~_NL on Petersen P_10
+    # Selected 43-operator condensed Petersen structural control (mode="condensed",
+    # s_min=3, max_wt=4; modified cutoff outside Theorem 5's elementary-layer cutoff
+    # floor(10/4) = 2, where the theorem's sufficient degree range is empty on P_10)
     m_p, e_p = petersen_graph()
     mod_p = TseitinHeisenbergModel(m_p, e_p, mode="condensed")
     z_tab = mod_p.build_local_character_table(s_min=3, max_wt=4)
@@ -3447,6 +3482,7 @@ def run_check_05_thm5_heisenberg_nonclifford_tseitin():
         "single_edge_inv_m2": str(inv_m2_nl.a),
         "wmid_max_1q_deg_expansion": max_wmid_1q_deg,
         "meas_8_of_8_to_ccz": True,
+        "nl_control_scope": "condensed_p10_smin3_selected_control",
         "nl_selected_basis_size": B_nl,
         "nl_max_phys_edge_support": max_phys,
         "nl_max_logical_edge_blocks": max_logical,
@@ -4192,12 +4228,27 @@ def run_check_06_thm6_domain_wall_fk():
     val_ph_2 = fk_u7.eval_pair(op_ph_B, op_ph_A)
     val_ph_can = fk_u7.eval_pauli_via_split((0, wbit_u7(6), 0, cbit_u7(1)), degree=3)
     check(val_ph_1 == val_ph_2 == val_ph_can == (Fraction(-3, 4), Fraction(0)), "c06_u7_phase_migration_exact_neg3_4")
-    # Complex-phase gamma = -i regression: (X_{w6} x Z_{c1}) * (Z_{w6} x I_c) = -i (Y_{w6} x Z_{c1})
-    op_cx_A = (wbit_u7(6), 0, 0, cbit_u7(1))
-    op_cx_B = (0, wbit_u7(6), 0, 0)
+    # Non-vacuous complex-phase gamma = -i regression:
+    # (Y_{w6} x Z_{c1}) * (X_{w6} x I_c) = -i (Z_{w6} x Z_{c1}), with E[Z_{w6} x Z_{c1}] = -3/4
+    # and G(A, B) = (-i)(-3/4) = +3i/4 (rejecting both opposite phase -3i/4 and 0).
+    op_cx_A = (wbit_u7(6), wbit_u7(6), 0, cbit_u7(1))
+    op_cx_B = (wbit_u7(6), 0, 0, 0)
+    ph_cx_w, (cx_pw_x, cx_pw_z) = pauli_mul((op_cx_A[0], op_cx_A[1]), (op_cx_B[0], op_cx_B[1]))
+    ph_cx_c, (cx_pc_x, cx_pc_z) = pauli_mul((op_cx_A[2], op_cx_A[3]), (op_cx_B[2], op_cx_B[3]))
+    check(((ph_cx_w + ph_cx_c) & 3) == 3, "c06_u7_complex_phase_gamma_neg_i")
+    check(
+        (cx_pw_x, cx_pw_z, cx_pc_x, cx_pc_z) == (0, wbit_u7(6), 0, cbit_u7(1)),
+        "c06_u7_complex_phase_prod_zw6_zc1",
+    )
     val_cx_pair = fk_u7.eval_pair(op_cx_A, op_cx_B)
-    val_cx_can = fk_u7.eval_pauli_via_split((wbit_u7(6), wbit_u7(6), 0, cbit_u7(1)), degree=3)
+    val_cx_can = fk_u7.eval_pauli_via_split((0, wbit_u7(6), 0, cbit_u7(1)), degree=3)
+    check(val_cx_can == (Fraction(-3, 4), Fraction(0)), "c06_u7_complex_phase_can_nonzero_neg3_4")
+    check(val_cx_pair == (Fraction(0), Fraction(3, 4)), "c06_u7_complex_phase_pair_pos3i_4")
     check(val_cx_pair == mul_pair_by_i_pow(val_cx_can, 3), "c06_u7_complex_phase_linear_extension")
+    check(
+        val_cx_pair != mul_pair_by_i_pow(val_cx_can, 1) and val_cx_pair != (Fraction(0), Fraction(0)),
+        "c06_u7_complex_phase_rejects_opposite_and_zero",
+    )
 
     # Witness 6U-8: Unbuffered even n = 8 (26 qubits, L = 17, L_mid = 8, d = 3)
     enc_u8 = [("H2", (0, 8))] + [("CNOT", (0, j)) for j in range(1, 8)]
