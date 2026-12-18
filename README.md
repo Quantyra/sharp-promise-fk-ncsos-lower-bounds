@@ -1,6 +1,6 @@
 # A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-GHZ Circuits Versus Unconditional Linear Work-Degree Lower Bounds
 
-**Author:** Daniel Fredriksen (Quantyra Inc., ORCID [0009-0002-9123-7435](https://orcid.org/0009-0002-9123-7435)) · **Version:** `1.0.0` (December 18, 2026) · [Manuscript](manuscript.pdf) (33 pages) · [LaTeX source](manuscript.tex) · [Prospective Lean plan](lean-certification-plan.md)
+**Author:** Daniel Fredriksen (Quantyra Inc., ORCID [0009-0002-9123-7435](https://orcid.org/0009-0002-9123-7435)) · **Version:** `1.0.0` (December 18, 2026) · [Manuscript](manuscript.pdf) (33 pages) · [LaTeX source](manuscript.tex) · [Prospective Lean plan](lean-certification-plan.md) · DOI: [10.5281/zenodo.25386562](https://doi.org/10.5281/zenodo.25386562)
 
 ## Summary
 
@@ -60,7 +60,7 @@ $env:SOURCE_DATE_EPOCH="1797552000"; tectonic manuscript.tex
 
 ## Review Evidence
 
-Version `1.0.0` (frozen mathematical snapshot pending independent Three-Lens certification and Zenodo archival).
+Version `1.0.0` archives Zenodo DOI [10.5281/zenodo.25386562](https://doi.org/10.5281/zenodo.25386562) (concept DOI [10.5281/zenodo.25386561](https://doi.org/10.5281/zenodo.25386561)) over certified mathematical snapshot `fc94779fee07`. Path-redacted provider-native Three-Lens review reports and receipts are included in [`review.md`](review.md), [`review-evidence.json`](review-evidence.json), and [`reviews/`](reviews/).
 
 ## License
 

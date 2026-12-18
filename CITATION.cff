@@ -7,6 +7,7 @@ authors:
     affiliation: Quantyra Inc.
     orcid: "https://orcid.org/0009-0002-9123-7435"
 version: "1.0.0"
+doi: "10.5281/zenodo.25386562"
 license: CC-BY-4.0
 url: "https://github.com/Quantyra/sharp-promise-fk-ncsos-lower-bounds"
 repository-code: "https://github.com/Quantyra/sharp-promise-fk-ncsos-lower-bounds"
@@ -15,11 +16,13 @@ date-released: "2026-12-18"
 preferred-citation:
   type: unpublished
   title: "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-GHZ Circuits Versus Unconditional Linear Work-Degree Lower Bounds"
+  version: "1.0.0"
   authors:
     - family-names: Fredriksen
       given-names: Daniel
       affiliation: Quantyra Inc.
       orcid: "https://orcid.org/0009-0002-9123-7435"
   year: 2026
+  doi: "10.5281/zenodo.25386562"
   url: "https://github.com/Quantyra/sharp-promise-fk-ncsos-lower-bounds"
   notes: "Version 1.0.0. Informal AI-assisted mathematical preprint with 100% zero-float executable pure-stdlib Python checks (AST and bytecode self-audited); not Lean-formalized or peer-reviewed; sharp-promise verification is a restricted decision problem and ordinary BPP versus BQP remains strictly open."
