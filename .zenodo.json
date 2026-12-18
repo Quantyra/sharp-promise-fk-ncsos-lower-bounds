@@ -1,0 +1,85 @@
+{
+  "title": "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-Clifford Circuits Versus Unconditional Linear Work-Degree Lower Bounds",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>We establish a three-architecture classification of non-commutative Sum-of-Squares (ncSoS) and Navascues-Pironio-Acin (NPA) semidefinite programming hierarchies applied to sharp-promise quantum circuits C = U_L ... U_1 obeying beta(C) := &lt;0^n|U^dag Z_0 U|0^n&gt; in {+1, -1}, comparing (I) Multi-Layer Heisenberg-Wire ncSoS, (II) Standard 5-Local Domain-Wall Feynman-Kitaev (FK) ncSoS, and (III) Exact-Clock Feynman-Kitaev ncSoS (Model II-A) with operator algebra M_{L+1}(C) x P_{&lt;= d}^{work}. On the positive side, we prove that arbitrary classical reversible {X, CNOT, Toffoli} sharp-promise circuits collapse unconditionally at constant degree d = 3 in both Architecture I and Architecture III (Theorem 1), eliminating classical-reversible artifacts; we derive the exact rejecting-instance FK ground energy lambda_min(H_C) = 1 - cos(pi/(2(L+1))) &gt;= (4 - 2 sqrt(2))/(L+1)^2 &gt; 1/(L+1)^2 for all beta = -1 circuits (L &gt;= 1), prove a Universal Bidiagonal Clock-Lift Lemma, and construct an explicit constant work-degree d = 2 Exact-Clock FK ncSoS refutation of Mirror-GHZ circuits E^dag Z_0 E for all n_data &gt;= 2 at both conservative Theta(L^{-3}) and tight Theta(L^{-2}) shifts, even in the (2d)-local midpoint-indistinguishability regime n_data &gt;= 5 (Theorem 2); and we certify exact rational and Q(zeta_8) upper-bound refutations and tracked operator weights on Clifford HZH (d = 1), 3-qubit non-commuting CCZ gadgets (including a 17-term NPA level-2 unreduced-degree &lt;= 4 ordered-word refutation against original degree-3 generators), 2-qubit 6-T CS-interference, and 6-qubit 5-layer cubic bent-function Rotteler hidden-shift circuits, plus exact integer FWHT phase-derivative max Pauli weight k + 1 for k = 2..8 (Theorem 3).</p><p>On the adversarial side, we prove unconditional linear degree lower bounds across all three architectures: (1) Multi-Layer Heisenberg-Wire ncSoS (even with all cross-layer commutators free and left-ideal boundary constraints) requires degree Omega(h(G)n) on pure-Clifford Tseitin circuits C_Tseitin(G, b) over connected simple k-regular graphs (k &gt;= 3, m &gt;= 4, exact cutoff d &lt;= ceil(a/8) - 1 where a := min(h(G), 1)(floor(m/4) + 1), Theorem 4) and genuinely non-Clifford Toffoli-Tseitin circuits C_{NL-Tseitin}(G, b) with extensive stabilizer extent (16/9)^{|M|} &lt;= xi &lt;= 2^m via single-qubit computational-basis measurement projectors and Bravyi et al. (arXiv:1808.00128, Prop. 1 &amp; Eq. 31) (exact feasible-degree cutoff d &lt;= ceil(a/32) - 2, uniform contrapositive 64r &gt;= a, Theorem 5); (2) with zero external premises, Standard 5-Local Domain-Wall FK ncSoS requires degree d &gt; floor((n-1)/2) = Omega(n) for every n &gt;= 7 (odd and even, 2d &gt;= 6 &gt; 5, pure-Clifford Z-buffer and non-Clifford T-buffer variants) on Mirror-GHZ via a Two-Branch Gram-Sum pseudo-expectation (Theorem 6), establishing a pure clock-encoding separation (d = 2 versus d = Omega(n), Corollary 1) on the exact same circuit family; and (3) even with exact unbounded clock operators, Exact-Clock FK ncSoS (Model II-A) obeys unconditional finite additive work-degree lower bounds for every finite connected simple k-regular graph (k &gt;= 3, m &gt;= 4)---and Omega(h(G)n) lower bounds across every fixed-k regular graph family---on both non-mirror pure-Clifford C_{Tseitin}^{2stage}(G, b) via an X-basis block-rank-1 decomposition (d*_{Cl} &gt;= ceil((mu - 2 floor(k/2))/2), Theorem 7) and non-Clifford C_{NL-Tseitin}^{2stage}(G, b) via block-diagonal unitary frame transfer V_t = R_t W with sharp Clifford budget D = d + 1 and (16/9)^{|M|} &lt;= xi(psi_A) &lt;= 2^m (d*_{NL} &gt;= max(2, ceil((mu - 2 - 2 floor(k/2))/2)), Theorem 8). Proposition 1 pairs these lower bounds with a universal K_4 contradiction proof that naive NO-circuit quasi-mixtures fail PSD at d = 2, Stage-3 shortcut compatibility on McGee G_{24}, and an explicit disclosure that the serial Stage-1 H_e-sweep Tseitin variant creates a 3-vs-3 work-degree-0 overlap split on K_{3,3}, leaving serial Stage-1 Exact-Clock FK open. All finite algebraic identities, LDL^T certificates, expansion bounds, and exact moment matrices are independently verified in pure-stdlib zero-float Python (verify.py, 10 modules, 760,720 exact checks, AST and bytecode self-audited). Ordinary total-language BPP versus BQP remains strictly open. This is an informal AI-assisted mathematical preprint (formal_coverage = 0, not Lean-formalized or externally peer-reviewed).</p>",
+  "creators": [
+    {
+      "name": "Fredriksen, Daniel",
+      "affiliation": "Quantyra Inc.",
+      "orcid": "0009-0002-9123-7435"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "version": "1.0.0",
+  "keywords": [
+    "Feynman-Kitaev Hamiltonian",
+    "non-commutative Sum-of-Squares",
+    "NPA hierarchy",
+    "sharp-promise quantum circuits",
+    "Tseitin expansion lower bounds",
+    "stabilizer extent",
+    "domain-wall clock",
+    "exact-clock Model II-A",
+    "Mirror-GHZ",
+    "semidefinite programming lower bounds"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.48550/arXiv.quant-ph/9807006",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.quant-ph/0406180",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.quant-ph/0406196",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.0803.4290",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.0811.3208",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.0903.4368",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.1808.00128",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.1910.01481",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.2106.12587",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "10.48550/arXiv.2110.10701",
+      "scheme": "doi",
+      "relation": "references"
+    },
+    {
+      "identifier": "https://github.com/Quantyra/sharp-promise-fk-ncsos-lower-bounds/tree/v1.0.0",
+      "scheme": "url",
+      "relation": "isSupplementedBy"
+    }
+  ],
+  "publication_date": "2026-12-18"
+}

@@ -1,0 +1,904 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[hmargin=0.88in,vmargin=0.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,microtype}
+\emergencystretch=1.5em
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-Clifford Circuits Versus Unconditional Linear Work-Degree Lower Bounds},
+  pdfauthor={Daniel Fredriksen}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pE}{\widetilde{\mathbb{E}}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\braket}[2]{\langle #1\vert #2\rangle}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\kerop}{\operatorname{ker}}
+\newcommand{\BPP}{\mathrm{BPP}}
+\newcommand{\BQP}{\mathrm{BQP}}
+\newcommand{\Pcls}{\mathrm{P}}
+\newcommand{\CNOT}{\mathrm{CNOT}}
+\newcommand{\XCNOT}{\mathrm{XCNOT}}
+\newcommand{\Toff}{\mathrm{Toffoli}}
+\newcommand{\XToff}{\mathrm{XToffoli}}
+\newcommand{\CCZ}{\mathrm{CCZ}}
+\newcommand{\CZ}{\mathrm{CZ}}
+\newcommand{\CS}{\mathrm{CS}}
+
+\title{\vspace{-0.32in}A Three-Architecture Classification of Sharp-Promise Feynman--Kitaev\\ncSoS Hierarchies: Constant-Degree Collapse of Reversible and\\Mirror-Clifford Circuits Versus Unconditional Linear Work-Degree Lower Bounds}
+\author{Daniel Fredriksen\\{\small Quantyra Inc.}\\
+{\small\href{https://orcid.org/0009-0002-9123-7435}{ORCID 0009-0002-9123-7435}}}
+\date{December 18, 2026\\{\small Version 1.0.0}}
+
+\begin{document}
+\maketitle
+\vspace{-0.45\baselineskip}
+
+\begin{abstract}
+We establish a complete three-architecture classification of non-commutative Sum-of-Squares (ncSoS) and Navascu\'es--Pironio--Ac\'in (NPA) semidefinite programming hierarchies applied to sharp-promise quantum circuits $C = U_L \cdots U_1$ obeying $\beta(C) := \bra{0^n} U^\dagger Z_0 U \ket{0^n} \in \{+1, -1\}$, comparing (I)~\emph{Multi-Layer Heisenberg-Wire ncSoS}, (II)~\emph{Standard $5$-Local Domain-Wall Feynman--Kitaev (FK) ncSoS}, and (III)~\emph{Exact-Clock Feynman--Kitaev ncSoS (\textup{Model II-A})}, whose operator algebra $M_{L+1}(\C) \otimes \mathcal{P}_{\le d}^{\mathrm{work}}$ grants exact unbounded clock access while truncating only work-register Pauli weight to~$d$. On the positive side, we prove that arbitrary classical reversible $\{X, \CNOT, \Toff\}$ circuits collapse unconditionally at constant degree $d = 3$ in both Architecture~I and Architecture~III (Theorem~\ref{thm:reversible-collapse}), eliminating classical-reversible artifacts; we derive the exact rejecting-instance FK ground energy $\lambda_{\min}(H_C) = 1 - \cos(\frac{\pi}{2(L+1)}) \ge \frac{4 - 2\sqrt{2}}{(L+1)^2} > \frac{1}{(L+1)^2}$, prove a Universal Bidiagonal Clock-Lift Lemma, and construct an explicit constant work-degree $d = 2$ Exact-Clock FK ncSoS refutation of $n_{\mathrm{data}}$-qubit Mirror-GHZ circuits $E^\dagger Z_0 E$ for all $n_{\mathrm{data}} \ge 2$ at both conservative $\Theta(L^{-3})$ and tight $\Theta(L^{-2})$ shifts---even in the $(2d)$-local midpoint-indistinguishability regime $n_{\mathrm{data}} \ge 5$ (Theorem~\ref{thm:fk-ground-mirror}); and we certify exact rational/$\Q(\zeta_8)$ upper-bound refutations and tracked operator weights on Clifford, $3$-qubit $\CCZ$ (including an explicit $17$-term NPA level-$2$ unreduced-degree-$\le 4$ ordered-word refutation against original degree-$3$ generators), $6$-$T$ $\CS$-interference, and $6$-qubit two-oracle-stage cubic bent-function R\"otteler hidden-shift circuits (Theorem~\ref{thm:positive-ub}). On the adversarial side, we prove unconditional linear degree lower bounds across all three architectures: (1)~Multi-Layer Heisenberg-Wire ncSoS requires degree $d^* = \Omega(h(G)n)$ on pure-Clifford Tseitin circuits $C_{\mathrm{Tseitin}}(G, b)$ ($d \le \lceil a/8 \rceil - 1$, Theorem~\ref{thm:heisenberg-clifford}) and genuinely non-Clifford Toffoli-Tseitin circuits $C_{\mathrm{NL\text{-}Tseitin}}(G, b)$ with extensive stabilizer extent $(16/9)^{|M|} \le \xi \le 2^m$ ($d \le \lceil a/32 \rceil - 2$, Theorem~\ref{thm:heisenberg-nonclifford}); (2)~with \emph{zero external premises}, Standard $5$-Local Domain-Wall FK ncSoS requires degree $d > \lfloor(n-1)/2\rfloor = \Omega(n)$ for \emph{every} $n \ge 7$ (odd and even, $2d \ge 6 > 5$, pure-Clifford and $T$-buffered variants) on Mirror-GHZ via a Two-Branch Gram-Sum pseudo-expectation (Theorem~\ref{thm:domain-wall-fk}), establishing a pure clock-encoding separation ($d = 2$ versus $d = \Omega(n)$) on the exact same circuit family; and (3)~even with exact unbounded clock operators, Exact-Clock FK ncSoS (\textup{Model II-A}) suffers unconditional finite additive work-degree lower bounds for every finite connected simple (loopless, undirected) $k$-regular graph ($k \ge 3, m \ge 4$)---and $\Omega(h(G)n)$ lower bounds on every fixed-$k$ regular graph family---on both non-mirror pure-Clifford $C_{\mathrm{Tseitin}}^{2\mathrm{stage}}(G, b)$ via an $X$-basis block-rank-$1$ decomposition ($d^*_{\mathrm{Cl}} \ge \lceil(\mu - 2\lfloor k/2\rfloor)/2\rceil$, Theorem~\ref{thm:exact-clock-clifford}) and genuinely non-Clifford $C_{\mathrm{NL\text{-}Tseitin}}^{2\mathrm{stage}}(G, b)$ via a block-diagonal unitary frame transfer $V_t = R_t W$ with sharp Clifford budget $D = d + 1$ and intermediate stabilizer extent $(16/9)^{|M|} \le \xi(\psi_A) \le 2^m$ ($d^*_{\mathrm{NL}} \ge \max(2, \lceil(\mu - 2 - 2\lfloor k/2\rfloor)/2\rceil)$, Theorem~\ref{thm:exact-clock-nonclifford}). Proposition~\ref{prop:controls} pairs these lower bounds with a universal $K_4$ proof that naive NO-circuit quasi-mixtures fail PSD at $d = 2$, together with an explicit disclosure that the serial Stage-$1$ $H_e$-sweep variant in Exact-Clock FK remains open. All finite algebraic identities, $LDL^\top$ certificates, graph-expansion bounds, and exact moment matrices are independently verified in pure-stdlib zero-float Python (\texttt{verify.py}, $10$ modules, $760{,}720$ exact checks, AST and bytecode self-audited). This is an informal AI-assisted mathematical preprint (\texttt{formal\_coverage = 0}, not Lean-formalized or externally peer-reviewed); ordinary total-language $\BPP$ versus $\BQP$ remains strictly open.
+\end{abstract}
+
+\section{Introduction and Three Sharp-Promise ncSoS Architectures}
+
+A central program at the boundary of quantum complexity theory and semidefinite programming asks whether low-degree levels of the non-commutative Sum-of-Squares (ncSoS) / Navascu\'es--Pironio--Ac\'in (NPA) hierarchy~\cite{npa08,pna10} can certify the ground-state energy of circuit-to-Hamiltonian encodings~\cite{ksv02,kkr06} of quantum computations. In the \emph{sharp-promise} decision setting, an $n$-qubit unitary circuit $C = U_L \cdots U_1$ acting on $\ket{0^n}$ obeys the exact promise
+\begin{equation}\label{eq:sharp-promise}
+\beta(C) := \bra{0^n} U^\dagger Z_0 U \ket{0^n} \in \{+1, -1\}
+\qquad (U := U_L \cdots U_1),
+\end{equation}
+so accepting instances ($\beta = +1$) admit a zero-energy history state $\ket{\Psi_{\mathrm{hist}}} = \frac{1}{\sqrt{L+1}}\sum_{t=0}^L (U_t \cdots U_1\ket{0^n}) \otimes \ket{t}$ for the Feynman--Kitaev Hamiltonian $H_C = H_{\mathrm{in}} + H_{\mathrm{prop}} + H_{\mathrm{out}}$, whereas rejecting instances ($\beta = -1$) satisfy a strictly positive ground-energy lower bound $\lambda_{\min}(H_C) = 1 - \cos\!\bigl(\frac{\pi}{2(L+1)}\bigr) > \frac{1}{(L+1)^2}$ (Theorem~\ref{thm:fk-ground-mirror}). Because a degree-$d$ ncSoS refutation certifies $H_C - \lambda I = \sum_j S_j^\dagger S_j$ with $\lambda > 0$ (or algebraically refutes the polynomial system enforcing $\beta = +1$) in time $n^{O(d)}$, understanding which circuit families collapse at $d = O(1)$ and which force $d = \Omega(n)$ directly maps the power and barriers of ncSoS/NPA relaxations for quantum verification.
+
+In classical proof complexity, Grigoriev~\cite{grigoriev01} and Schoenebeck~\cite{schoenebeck08} established linear $\Omega(n)$ degree lower bounds for the commutative Sum-of-Squares / Lasserre hierarchy on Tseitin parity contradictions over constant-degree expander graphs. Translating such obstructions cleanly to \emph{quantum} circuit relaxations, however, reveals three sharp structural subtleties that do not appear in static classical CSPs:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Classical-reversible collapse:} Unlike static Tseitin CSPs, deterministic classical reversible circuits over $\{X, \CNOT, \Toff\}$ are $\Pcls$-complete yet possess a step-by-step causal wire evolution; any genuine quantum barrier must therefore separate itself from classical reversible circuits (which we show collapse at constant degree $d = 3$ in Theorem~\ref{thm:reversible-collapse}).
+\item \emph{Clock-encoding sensitivity:} Representing the clock register by a standard $5$-local Kitaev domain-wall Hamiltonian versus an exact unbounded clock algebra $M_{L+1}(\C)$ creates an exponential-in-hierarchy-dimension separation already on the elementary Mirror-GHZ circuit $E^\dagger Z_0 E$: exact clock access collapses Mirror-GHZ at constant work-degree $d = 2$ for all $n \ge 2$ (Theorem~\ref{thm:fk-ground-mirror}), whereas standard $5$-local Domain-Wall FK requires linear degree $d = \lfloor(n-1)/2\rfloor = \Omega(n)$ with \emph{zero external premises} for every $n \ge 7$ (Theorem~\ref{thm:domain-wall-fk}).
+\item \emph{Surviving exact-clock barrier:} Because Exact-Clock FK ncSoS (\textup{Model II-A}) collapses both classical reversible circuits ($d = 3$) and Mirror-GHZ circuits ($d = 2$) even in the $(2d)$-local midpoint-indistinguishability regime $n_{\mathrm{data}} \ge 5$, it is natural to ask whether unbounded clock access collapses general Clifford or non-mirror sharp-promise circuits at $O(1)$ work-degree. Theorems~\ref{thm:exact-clock-clifford} and~\ref{thm:exact-clock-nonclifford} answer this negatively: even with exact unbounded clock operators $\ket{t}\bra{u}$, non-mirror Clifford and genuinely non-Clifford Toffoli-Tseitin circuits over regular expanders force linear work-degree $\Omega(h(G)n)$.
+\end{enumerate}
+
+\subsection{Formal Definitions of the Three ncSoS Architectures}
+
+Let $\mathcal{P}_n$ denote the set of $4^n$ Hermitian $n$-qubit Pauli operators $P(x, z) := i^{\operatorname{pop}(x \wedge z)} X^x Z^z$ ($x, z \in \F_2^n$, where $\operatorname{pop}(\cdot)$ denotes Hamming weight), with Pauli weight $\wt(P(x, z)) := \operatorname{pop}(x \vee z)$. We study three concrete degree-$d$ ncSoS/NPA relaxations of the sharp-promise acceptance query $\beta(C) = +1$ for a circuit $C = U_L \cdots U_1$ on $n$ work qubits (with output readout qubit $q_{\mathrm{out}}$, taken as $q_0$ unless noted otherwise).
+
+\paragraph{Architecture I: Multi-Layer Heisenberg-Wire ncSoS.}
+Introduce layer-indexed Hermitian Pauli generators $\{X_q^{(t)}, Z_q^{(t)}\}$ for every qubit $q \in \{0, \dots, n-1\}$ and time layer $t \in \{0, \dots, L\}$, subject to the same-layer single-qubit Pauli relations $(P_q^{(t)})^2 = I$, $[P_q^{(t)}, Q_{q'}^{(t)}] = 0$ for $q \neq q'$, and $X_q^{(t)} Z_q^{(t)} = -Z_q^{(t)} X_q^{(t)}$ (our lower bounds in Theorems~\ref{thm:heisenberg-clifford}--\ref{thm:heisenberg-nonclifford} hold even when \emph{all} cross-layer commutation relations induced by the circuit pullback are supplied for free). Let $\mathcal{A}_{\le d}^{\mathrm{wire}}$ be the span of ordered wire words of degree $\le d$. A degree-$d$ pseudo-expectation $\pE : \mathcal{A}_{\le 2d}^{\mathrm{wire}} \to \C$ satisfies:
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \emph{Normalization and PSD:} $\pE[I] = 1$ and $\pE[Q^\dagger Q] \ge 0$ for all $Q \in \mathcal{A}_{\le d}^{\mathrm{wire}}$.
+\item \emph{Two-sided unitary gate relations:} For every layer $t \in \{1, \dots, L\}$, qubit $q$, single-qubit Pauli $P_q$, and multipliers $L, K$ with unreduced degree $\deg(L) + \deg(P_q^{(t)} - (U_t^\dagger P_q U_t)^{(t-1)}) + \deg(K) \le 2d$,
+\[
+\pE\bigl[L\bigl(P_q^{(t)} - (U_t^\dagger P_q U_t)^{(t-1)}\bigr)K\bigr] = 0.
+\]
+\item \emph{State-level left-ideal boundary constraints:} For every input qubit $q \in \{0, \dots, n-1\}$ and every left multiplier $P$ with $\deg(P) + 1 \le 2d$,
+\begin{equation}\label{eq:left-ideal-bdry}
+\pE\bigl[P\bigl(Z_q^{(0)} - I\bigr)\bigr] = 0, \qquad \pE\bigl[P\bigl(Z_{\mathrm{out}}^{(L)} - I\bigr)\bigr] = 0.
+\end{equation}
+\end{enumerate}
+Imposing~\eqref{eq:left-ideal-bdry} as a \emph{left ideal} (rather than an illegal two-sided operator identity $Z_q^{(0)} = I$) is algebraically essential: in any quantum state $\ket{\psi}$ stabilized by $Z_q$, $Z_q \ket{\psi} = \ket{\psi}$ implies $\bra{\psi} P(Z_q - I) \ket{\psi} = 0$, whereas two-sided $Z_q = I$ would contradict $X_q Z_q X_q = -Z_q$ and collapse the algebra trivially at degree~$2$.
+
+\paragraph{Architecture II: Standard $5$-Local Domain-Wall Feynman--Kitaev ncSoS.}
+Encode clock time $t \in \{0, \dots, L\}$ in $L$ physical clock qubits via the domain-wall basis state $\ket{c_t} := \ket{1^t 0^{L-t}}$ (Hamming weight $|c_t| = t$)~\cite{ksv02,kkr06}. On $N_{\mathrm{phys}} = n + L$ physical qubits, the standard $5$-local domain-wall Feynman--Kitaev Hamiltonian is $H_C^{\mathrm{DW}} := H_{\mathrm{in}} + H_{\mathrm{clock}} + H_{\mathrm{prop}} + H_{\mathrm{out}}$, where
+\begin{align}
+H_{\mathrm{in}} &:= \sum_{i=0}^{n-1} \frac{I - Z_i}{2} \otimes \ket{0}\bra{0}_{c_1}, \qquad
+H_{\mathrm{out}} := \frac{I - Z_{q_{\mathrm{out}}}}{2} \otimes \ket{1}\bra{1}_{c_L}, \nonumber\\
+H_{\mathrm{clock}} &:= \sum_{j=1}^{L-1} I_{\mathrm{work}} \otimes \ket{0}\bra{0}_{c_j} \ket{1}\bra{1}_{c_{j+1}}, \label{eq:dw-fk-ham}\\
+H_{\mathrm{prop}} &:= \sum_{t=1}^L H_{\mathrm{prop}, t}, \qquad
+H_{\mathrm{prop}, t} := \frac{1}{2}\Bigl(I \otimes (\ket{1}\bra{1}_{c_t} + \ket{0}\bra{0}_{c_t}) - U_t \otimes \ket{1}\bra{0}_{c_t} - U_t^\dagger \otimes \ket{0}\bra{1}_{c_t}\Bigr) P_{\mathrm{clk}, t}, \nonumber
+\end{align}
+with boundary-guarding clock projector $P_{\mathrm{clk}, 1} := \ket{0}\bra{0}_{c_2}$, $P_{\mathrm{clk}, L} := \ket{1}\bra{1}_{c_{L-1}}$, and $P_{\mathrm{clk}, t} := \ket{1}\bra{1}_{c_{t-1}}\ket{0}\bra{0}_{c_{t+1}}$ for $2 \le t \le L - 1$. For $2$-qubit gates $U_t$, every term of $H_C^{\mathrm{DW}}$ is at most $5$-local. A degree-$d$ ncSoS/NPA relaxation is a linear functional $\pE : \mathcal{P}_{\le 2d}(N_{\mathrm{phys}}) \to \C$ obeying $\pE[I] = 1$, $\pE[A^\dagger A] \ge 0$ for all $\operatorname{wt}(A) \le d$, and minimizing $\pE[H_C^{\mathrm{DW}}]$; full coverage of all $5$-local propagation terms requires $2d \ge 5$, i.e.\ $d \ge 3$ ($2d \ge 6$).
+
+\paragraph{Architecture III: Exact-Clock Feynman--Kitaev ncSoS (\textup{Model II-A}).}
+To test whether local clock encodings alone cause low-degree failures, \textup{Model II-A} replaces the qubit clock with the exact $(L+1)$-dimensional clock matrix algebra $M_{L+1}(\C) = \operatorname{span}\{\ket{t}\bra{u} : 0 \le t, u \le L\}$, truncating \emph{only} the work-register Pauli weight to~$d$:
+\[
+\mathcal{V}_d := M_{L+1}(\C) \otimes \mathcal{P}_{\le d}^{\mathrm{work}}, \qquad
+H_C := H_{\mathrm{in}} \otimes \ket{0}\bra{0} + \sum_{t=1}^L H_{\mathrm{prop}, t} + H_{\mathrm{out}} \otimes \ket{L}\bra{L},
+\]
+where $H_{\mathrm{in}} = \sum_{i=0}^{n-1} \frac{I - Z_i}{2}$, $H_{\mathrm{out}} = \frac{I - Z_{q_{\mathrm{out}}}}{2}$, and
+\begin{equation}\label{eq:exact-clock-hprop}
+H_{\mathrm{prop}, t} := \frac{1}{2}\Bigl(I \otimes \ket{t}\bra{t} + I \otimes \ket{t-1}\bra{t-1} - U_t \otimes \ket{t}\bra{t-1} - U_t^\dagger \otimes \ket{t-1}\bra{t}\Bigr).
+\end{equation}
+A degree-$d$ \textup{Model II-A} pseudo-expectation is a linear functional $\pE : M_{L+1}(\C) \otimes \mathcal{P}_{\le 2d}^{\mathrm{work}} \to \C$ obeying $\pE[I] = 1$ and $\pE[S^\dagger S] \ge 0$ for every $S = \sum_{r, t = 0}^L A_{r, t} \otimes \ket{r}\bra{t} \in \mathcal{V}_d$. Since $S^\dagger S = \sum_{r=0}^L S_r^\dagger S_r$ with $S_r := \sum_{t=0}^L A_{r, t} \otimes \ket{0}\bra{t}$, positivity on $\mathcal{V}_d$ is equivalent to Hermitian positive semidefiniteness of the moment matrix
+\begin{equation}\label{eq:model2a-moment}
+M_{(t, P), (u, Q)} := \pE\bigl[(P^\dagger Q) \otimes \ket{t}\bra{u}\bigr]
+\qquad (0 \le t, u \le L,\; P, Q \in \mathcal{P}_{\le d}^{\mathrm{work}}).
+\end{equation}
+Notice that full evaluation of $\pE[H_C]$ requires $2d \ge \max_t \wt(U_t)$ ($d \ge 1$ for $2$-qubit gates; $d \ge 2$ for $3$-qubit gates), while literal propagation-penalty square representations $H_{\mathrm{prop}, t} = \frac{1}{2}(I \otimes \ket{0}\bra{t} - U_t \otimes \ket{0}\bra{t-1})^\dagger(I \otimes \ket{0}\bra{t} - U_t \otimes \ket{0}\bra{t-1})$ inside $\mathcal{V}_d$ require $d \ge \max_t \wt(U_t)$.
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}p{2.05cm}@{}}
+\toprule
+Circuit Family ($\beta = -1$) & Classical Complexity / Magic & Arch.\ I: Heisenberg-Wire ncSoS & Arch.\ II: $5$-Local Domain-Wall FK & Arch.\ III: Exact-Clock FK (\textup{Model II-A}) & Reference \\
+\midrule
+Classical Reversible $\{X, \CNOT, \Toff\}$ & $\Pcls$-complete; zero magic & \textbf{Collapse $d = 3$} (ordered-word + null-vec) & Not studied (local clock) & \textbf{Collapse $d = 3$} (degree-safe ind.) & Thm.~\ref{thm:reversible-collapse} (Check~01) \\
+Mirror-GHZ $E^\dagger Z_0 E$ (Clifford or $T$-buffered) & $\Pcls$ (Clifford) / $2^{-M_2} = \frac{3}{4}$ ($T$-buf) & Trivial ($d = 1$ on $Z_0$, $d = 2$ gates) & \textbf{LB $d > \lfloor\frac{n-1}{2}\rfloor = \Omega(n)$} (ALL $n \ge 7$, \emph{0 premises}) & \textbf{Collapse $d = 2$} (ALL $n \ge 2$, $\Theta(L^{-2})$ shift) & Thms.~\ref{thm:fk-ground-mirror}, \ref{thm:domain-wall-fk} (Checks~02, 06) \\
+Positive Non-Clifford Gadgets ($\CCZ$, $6$-$T$ $\CS$, $6$q R\"otteler) & Small-$n$ magic ($2^{-M_2} = \frac{11}{32}, \frac{7}{16}$) & \textbf{UB certs} ($d \le 1, 2, 3, 6$; level-$2$ $\CCZ$ ref.) & n/a & \textbf{UB certs} ($d = 1$ $HZH$, $6$-gate $\CCZ$ $\Q(\sqrt{2})$) & Thm.~\ref{thm:positive-ub} (Check~03) \\
+Pure-Clifford Tseitin $C_{\mathrm{Tseitin}}(G, b)$ & $\Pcls$ (Gottesman--Knill); stabilizer & \textbf{LB $\Omega(h(G)n)$} ($d \le \lceil a/8 \rceil - 1$) & Lower-bounded by Arch.\ III / local clock & \textbf{LB $\Omega(h(G)n_{\mathrm{Cl}})$} (2-stage; $d^* \ge \lceil\frac{\mu - 2\lfloor k/2\rfloor}{2}\rceil$) & Thms.~\ref{thm:heisenberg-clifford}, \ref{thm:exact-clock-clifford} (Checks~04, 08) \\
+Non-Clifford Toffoli-Tseitin $C_{\mathrm{NL\text{-}Tseitin}}(G, b)$ & $\Pcls$ white-box via $W_e$; $\xi \in [(16/9)^{|M|}, 2^m]$ & \textbf{LB $\Omega(h(G)n)$} ($d \le \lceil a/32 \rceil - 2$; $D = 4d+4$) & Lower-bounded by Arch.\ III / local clock & \textbf{LB $\Omega(h(G)n_{\mathrm{NL}})$} (2-stage; $D = d+1$, $d \ge 2$) & Thms.~\ref{thm:heisenberg-nonclifford}, \ref{thm:exact-clock-nonclifford} (Checks~05, 08) \\
+Serial Stage-$1$ $H_e$-Sweep Tseitin & $\Pcls$ (Clifford) & \textbf{LB $\Omega(h(G)n)$} (Thm.~\ref{thm:heisenberg-clifford}) & n/a & \textbf{OPEN} ($3$-vs-$3$ $P=I$ cut split on $K_{3,3}$) & Prop.~\ref{prop:controls}(2) (Check~09) \\
+\bottomrule
+\end{tabular}
+\caption{Three-architecture classification of sharp-promise Feynman--Kitaev ncSoS hierarchies across Theorems~\ref{thm:reversible-collapse}--\ref{thm:exact-clock-nonclifford} and Proposition~\ref{prop:controls}. Here $a := \min(h(G), 1)(\lfloor m/4 \rfloor + 1)$, $\mu := \mu(G, \lfloor m/4 \rfloor) \ge h(G)(\lfloor m/4 \rfloor + 1)$, and $\Omega(h(G)n)$ holds across fixed-$k$ (uniformly bounded-degree) regular graph families while exact finite additive bounds hold for every connected simple $k$-regular graph ($k \ge 3, m \ge 4$).}\label{tab:classification}
+\end{table}
+
+\subsection{Summary of Main Results}
+
+Table~\ref{tab:classification} summarizes the eight main theorems and structural controls established in this paper:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Theorem~\ref{thm:reversible-collapse} (Classical reversible collapse):} Arbitrary $\{X, \CNOT, \Toff\}$ sharp-promise circuits collapse at constant degree $d = 3$ in both Architecture~I and Architecture~III.
+\item \textbf{Theorem~\ref{thm:fk-ground-mirror} (Exact rejecting-instance FK ground energy, bidiagonal clock-lift, and Mirror-GHZ collapse):} Derives $\lambda_{\min}(H_C) = 1 - \cos(\frac{\pi}{2(L+1)}) > (L+1)^{-2}$ for all $\beta = -1$ circuits ($L \ge 1$), proves the Universal Bidiagonal Clock-Lift Lemma, and constructs an explicit work-degree-$2$ Exact-Clock FK ncSoS certificate for Mirror-GHZ across all $n_{\mathrm{data}} \ge 2$ at both $\Theta(L^{-3})$ and tight $\Theta(L^{-2})$ shifts.
+\item \textbf{Theorem~\ref{thm:positive-ub} (Positive refutation upper bounds and tracked operator weights):} Certifies exact rational/$\Q(\zeta_8)$ upper bounds on Clifford $HZH$, $3$-qubit $\CCZ$ gadgets (including a $17$-term level-$2$ unreduced-degree-$\le 4$ refutation against original degree-$3$ generators), $2$-qubit $6$-$T$ $\CS$-interference, and $6$-qubit $5$-layer cubic bent-function R\"otteler hidden-shift circuits, plus exact integer FWHT derivative weights $k + 1$ for $k = 2, \dots, 8$.
+\item \textbf{Theorems~\ref{thm:heisenberg-clifford}--\ref{thm:heisenberg-nonclifford} (Heisenberg-wire linear lower bounds):} Prove $\Omega(h(G)n)$ degree lower bounds against Architecture~I on pure-Clifford Tseitin ($d \le \lceil a/8 \rceil - 1$) and non-Clifford Toffoli-Tseitin ($d \le \lceil a/32 \rceil - 2$, $D = 4d + 4$) with two-sided stabilizer extent $(16/9)^{|M|} \le \xi \le 2^m$.
+\item \textbf{Theorem~\ref{thm:domain-wall-fk} (Zero-premise all-$n$ Domain-Wall FK lower bound and clock-encoding separation):} With zero external premises, proves $d > \lfloor(n-1)/2\rfloor = \Omega(n)$ for all $n \ge 7$ against Architecture~II on Mirror-GHZ via Two-Branch Gram-Sum gluing, separating Architecture~II ($\Omega(n)$) from Architecture~III ($d = 2$) on the exact same circuit.
+\item \textbf{Theorems~\ref{thm:exact-clock-clifford}--\ref{thm:exact-clock-nonclifford} (Exact-Clock FK \textup{Model II-A} linear work-degree lower bounds):} Prove unconditional finite additive lower bounds for every finite connected simple $k$-regular graph ($k \ge 3, m \ge 4$) and $\Omega(h(G)n)$ lower bounds for every fixed-$k$ family against Architecture~III on non-mirror pure-Clifford $C_{\mathrm{Tseitin}}^{2\mathrm{stage}}$ ($X$-basis block-rank-$1$ decomposition) and non-Clifford $C_{\mathrm{NL\text{-}Tseitin}}^{2\mathrm{stage}}$ (unitary frame transfer $V_t = R_t W$ with sharp Clifford budget $D = d + 1$ and $(16/9)^{|M|} \le \xi(\psi_A) \le 2^m$).
+\item \textbf{Proposition~\ref{prop:controls} (Structural controls and honest open boundary):} Proves universally on $K_4$ that naive NO-circuit quasi-mixtures fail PSD at $d = 2$, verifies Stage-$3$ shortcut compatibility on McGee $G_{24}$, and documents why the serial Stage-$1$ $H_e$-sweep variant creates a $3$-vs-$3$ work-degree-$0$ overlap split on $K_{3,3}$, leaving serial Stage-$1$ Exact-Clock FK open.
+\end{enumerate}
+
+\section{Constant-Degree Collapses and Positive Refutation Upper Bounds}
+
+\subsection{Theorem~\ref{thm:reversible-collapse}: Classical Reversible Collapse at Degree \texorpdfstring{$d = 3$}{d = 3}}
+
+\begin{theorem}[Classical reversible collapse at constant degree $d = 3$]\label{thm:reversible-collapse}
+Let $C = U_L \cdots U_1$ be any sharp-promise rejecting ($\beta(C) = -1$) classical reversible circuit on $n$ qubits built from elementary gates $U_t \in \{X, \CNOT, \Toff\}$. Then:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Exact-Clock FK (\textup{Model II-A}) collapse:} There is no normalized degree-$3$ PSD pseudo-expectation $\pE$ on $\mathcal{V}_3 = M_{L+1}(\C) \otimes \mathcal{P}_{\le 3}^{\mathrm{work}}$ satisfying $\pE[H_C] = 0$.
+\item \emph{Multi-Layer Heisenberg-Wire collapse:} There is no normalized degree-$3$ PSD pseudo-expectation $\pE$ on $\mathcal{A}_{\le 6}^{\mathrm{wire}}$ obeying the two-sided gate relations and left-ideal boundary constraints~\eqref{eq:left-ideal-bdry}.
+\end{enumerate}
+In particular, any $\omega(1)$ ncSoS degree lower bound in Architecture~I or~III is a genuinely quantum phenomenon rather than a classical deterministic reversible-circuit artifact.
+\end{theorem}
+
+\begin{proof}
+Because every gate $U_t \in \{X, \CNOT, \Toff\}$ maps computational basis states deterministically to computational basis states, the circuit evolution from $\ket{0^n}$ assigns a deterministic sign $s_{i, t} \in \{+1, -1\}$ to every wire $i \in \{0, \dots, n-1\}$ after layer $t \in \{0, \dots, L\}$, with $s_{i, 0} = +1$ for all $i$ and $s_{0, L} = -1$ by rejection ($\beta(C) = -1$).
+
+\medskip
+\noindent\emph{Proof of~(1).} Suppose for contradiction that $\pE$ is a normalized degree-$3$ PSD pseudo-expectation on $\mathcal{V}_3$ with $\pE[H_C] = 0$. For each $t \in \{0, \dots, L\}$, set $v_t := I_{\mathrm{work}} \otimes \ket{0}\bra{t} \in \mathcal{V}_0 \subset \mathcal{V}_3$. Since $H_{\mathrm{in}} \otimes \ket{0}\bra{0}$, $H_{\mathrm{out}} \otimes \ket{L}\bra{L}$, and every $H_{\mathrm{prop}, t} = \frac{1}{2}(v_t - U_t v_{t-1})^\dagger(v_t - U_t v_{t-1}) = \frac{1}{2}(U_t^\dagger v_t - v_{t-1})^\dagger(U_t^\dagger v_t - v_{t-1})$ are sums of Hermitian squares of elements in $\mathcal{V}_3$ (each $U_t$ acts on at most $3$ qubits, so $\wt(U_t) \le 3$), $\pE[H_C] = 0$ forces every summand to vanish individually:
+\begin{equation}\label{eq:thm1-null}
+\|v_t - U_t v_{t-1}\|_{\pE}^2 = 0, \qquad \|U_t^\dagger v_t - v_{t-1}\|_{\pE}^2 = 0 \qquad (1 \le t \le L),
+\end{equation}
+where $\|A\|_{\pE}^2 := \pE[A^\dagger A]$. By Cauchy--Schwarz for the PSD form $\pE[A^\dagger B]$ and unitarity $U_t^\dagger U_t = I$,
+\[
+\pE[v_t^\dagger v_t] = \pE[v_t^\dagger U_t v_{t-1}] = \pE[(U_t^\dagger v_t)^\dagger v_{t-1}] = \pE[v_{t-1}^\dagger v_{t-1}] \qquad (1 \le t \le L).
+\]
+Summing $\sum_{t=0}^L v_t^\dagger v_t = I$ and using $\pE[I] = 1$ gives equal clock masses $\pE[v_t^\dagger v_t] = \frac{1}{L+1}$ for every $0 \le t \le L$.
+
+We now prove by induction on $t = 0, 1, \dots, L$ that
+\begin{equation}\label{eq:thm1-ind}
+\pE[v_t^\dagger Z_i v_t] = s_{i, t}\,\pE[v_t^\dagger v_t] \qquad \text{for every } i \in \{0, \dots, n-1\}.
+\end{equation}
+For the base case $t = 0$, $\pE[H_{\mathrm{in}} \otimes \ket{0}\bra{0}] = \sum_{i=0}^{n-1} \pE[v_0^\dagger \frac{I - Z_i}{2} v_0] = 0$ with each summand a degree-$1$ square forces $\pE[v_0^\dagger Z_i v_0] = \pE[v_0^\dagger v_0] = s_{i, 0}\pE[v_0^\dagger v_0]$. Note that whenever~\eqref{eq:thm1-ind} holds at time $t$, $Z_i^2 = I$ implies
+\[
+\|(Z_i - s_{i, t} I) v_t\|_{\pE}^2 = \pE\bigl[v_t^\dagger (2I - 2 s_{i, t} Z_i) v_t\bigr] = 0.
+\]
+For the inductive step $t - 1 \to t$, fix any wire $i \in \{0, \dots, n-1\}$ (active or untouched!) and define the conjugated observable $P' := U_t^\dagger Z_i U_t$. A crucial degree-safety observation is that naively inserting $(Z_i - s_{i, t}I)U_t$ hits Pauli weight $4$ when $i$ is untouched by a $3$-qubit Toffoli gate, whereas $P' = U_t^\dagger Z_i U_t$ is always a local Boolean polynomial of degree $\le 3$ in at most $3$ commuting $Z$-wires:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item if $i$ is untouched by $U_t$, $P' = Z_i$ (weight $1$);
+\item if $U_t = X_i$, $P' = -Z_i$ (weight $1$);
+\item if $U_t = \CNOT_{c \to i}$, $P' = Z_c Z_i$ (weight $2$);
+\item if $U_t = \Toff_{a, b \to i}$, $P' = Z_i \cdot \frac{I + Z_a + Z_b - Z_a Z_b}{2}$ (weight $3$).
+\end{itemize}
+Because $Z_i v_t \in \mathcal{V}_1 \subset \mathcal{V}_3$, $P' v_{t-1} \in \mathcal{V}_3$, and $Z_i U_t = U_t P'$, applying Cauchy--Schwarz twice with~\eqref{eq:thm1-null} yields
+\[
+\pE[v_t^\dagger Z_i v_t] = \pE[(Z_i v_t)^\dagger U_t v_{t-1}] = \pE[(U_t^\dagger v_t)^\dagger P' v_{t-1}] = \pE[v_{t-1}^\dagger P' v_{t-1}].
+\]
+Write $P' = \sum_{S} c_S \prod_{j \in S} Z_j$ with $|S| \le 3$. For any $S$ and any $j \in S$, letting $R := \prod_{r \in S \setminus \{j\}} Z_r$ (weight $|S| - 1 \le 2 \le 3$), Cauchy--Schwarz with $\|(Z_j - s_{j, t-1}I)v_{t-1}\|_{\pE} = 0$ yields $\pE[v_{t-1}^\dagger R Z_j v_{t-1}] = s_{j, t-1}\pE[v_{t-1}^\dagger R v_{t-1}]$. Peeling each factor $Z_j$ one at a time replaces every $Z_j$ by $s_{j, t-1}$, giving
+\[
+\pE[v_t^\dagger Z_i v_t] = P'(s_{\cdot, t-1})\,\pE[v_{t-1}^\dagger v_{t-1}] = s_{i, t}\,\pE[v_t^\dagger v_t],
+\]
+completing the induction. At $t = L$, $s_{0, L} = -1$ forces
+\[
+\pE[H_{\mathrm{out}} \otimes \ket{L}\bra{L}] = \pE\Bigl[v_L^\dagger \frac{I - Z_0}{2} v_L\Bigr] = \frac{1 - (-1)}{2}\,\frac{1}{L+1} = \frac{1}{L+1} > 0,
+\]
+contradicting $\pE[H_C] = 0$.
+
+\medskip
+\noindent\emph{Proof of~(2).} In Multi-Layer Heisenberg-Wire ncSoS at degree $d = 3$, the same null-vector induction without clock factors proves $\|Z_i^{(t)} - s_{i, t}I\|_{\pE}^2 = 0$ for all $i, t$: the base case $t = 0$ follows from $\pE[(Z_i^{(0)} - I)^2] = \pE[2I - 2Z_i^{(0)}] = 0$ via~\eqref{eq:left-ideal-bdry}, and at step $t$ the two-sided gate relation $Z_i^{(t)} - P'(Z^{(t-1)})$ has degree $\le 3 \le 2d$, so $\pE[Z_i^{(t)}] = \pE[P'(Z^{(t-1)})] = s_{i, t}$ by peeling factors using $\|Z_j^{(t-1)} - s_{j, t-1}I\|_{\pE} = 0$. Thus $\pE[Z_0^{(L)}] = -1$, contradicting $\pE[Z_0^{(L)} - I] = 0$.
+\end{proof}
+
+In \texttt{verify.py} (Check~01), Theorem~\ref{thm:reversible-collapse} is concretely witnessed on the $3$-qubit rejecting Toffoli circuit $C_{\mathrm{Toff}} = \Toff_{1,2\to 0} X_2 X_1$ ($L = 3, \beta = -1$): (i)~an explicit zero-cross-layer-commutation ordered-word degree-$3$ Heisenberg-wire replay reduces $Z_0^{(3)}$ to $-I$ while checking every intermediate polynomial and ideal generator stays within degree $\le 3$; (ii)~the commuting-sector Boolean quotient identity holds over all $2^6 = 64$ sign assignments; (iii)~a $4$-qubit control confirms that naive $Z_3 U_{\mathrm{Toff}}$ hits Pauli weight~$4$ while $U_{\mathrm{Toff}}^\dagger Z_3 U_{\mathrm{Toff}} = Z_3$ (weight~$1$) and $U_{\mathrm{Toff}}^\dagger Z_0 U_{\mathrm{Toff}}$ (weight~$3$) remain degree-safe; and (iv)~exact rational $LDL^\top$ extracts $32$ positive factors certifying $H_{C_{\mathrm{Toff}}} - \frac{1}{16}I = \sum_{k=1}^{32} d_k v_k v_k^\top$ entry-for-entry (noting that work-degree $\le 3$ for these $32$ extracted $3$-qubit FK factors follows directly from the $3$-qubit work-register support dimension rather than from per-factor Pauli expansion).
+
+\subsection{Theorem~\ref{thm:fk-ground-mirror}: Exact Rejecting-Instance FK Ground Energy, Bidiagonal Clock-Lift, and All-\texorpdfstring{$n$}{n} Degree-\texorpdfstring{$2$}{2} Mirror-GHZ Collapse}
+
+We consistently refer to $\lambda_{\min}(H_C)$ on a rejecting ($\beta = -1$) sharp-promise circuit as the \emph{exact rejecting-instance FK ground energy} (or \emph{FK promise gap above zero}), keeping it strictly distinct from excitation gaps $\lambda_2 - \lambda_1$.
+
+\begin{theorem}[Exact rejecting-instance FK ground energy, universal bidiagonal clock-lift, and Mirror-GHZ collapse]\label{thm:fk-ground-mirror}
+The following hold in Exact-Clock Feynman--Kitaev ncSoS (\textup{Model II-A}):
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Exact rejecting-instance FK ground energy (all $L \ge 1$).} For every $n$-qubit sharp-promise rejecting ($\beta(C) = -1$) circuit $C = U_L \cdots U_1$ of length $L \ge 1$ ($N := L + 1 \ge 2$), the exact ground energy of $H_C = H_{\mathrm{in}} \otimes \ket{0}\bra{0} + H_{\mathrm{prop}} + H_{\mathrm{out}} \otimes \ket{L}\bra{L}$ is
+\begin{equation}\label{eq:exact-fk-ground}
+\lambda_{\min}(H_C) = 1 - \cos\!\left(\frac{\pi}{2(L+1)}\right) = 2\sin^2\!\left(\frac{\pi}{4(L+1)}\right) \ge \frac{4 - 2\sqrt{2}}{(L+1)^2} > \frac{1}{(L+1)^2}.
+\end{equation}
+\item \emph{Universal Bidiagonal Clock-Lift Lemma.} Let $U_1, \dots, U_L$ ($L \ge 1$) be unitary gates on $n$ work qubits, let $\mu_{\mathrm{in}} > 0$ and $\lambda > 0$, and let $\Delta_{\mathrm{path}} := \frac{1}{2}\sum_{t=1}^L (\ket{t} - \ket{t-1})(\bra{t} - \bra{t-1})$ be the $(L+1)\times(L+1)$ path Laplacian. Whenever the tridiagonal scalar matrix $M_{\mathrm{clk}} := \Delta_{\mathrm{path}} + \mu_{\mathrm{in}}\ket{0}\bra{0} - \lambda I_{L+1}$ is strictly positive definite, its exact tridiagonal $LDL^\top$ pivots $d_0, \dots, d_L > 0$ and subdiagonal multipliers $\ell_0, \dots, \ell_{L-1} \in \R$ satisfy the exact operator identity
+\begin{equation}\label{eq:clock-lift}
+H_{\mathrm{prop}} + \mu_{\mathrm{in}}(I_{\mathrm{work}} \otimes \ket{0}\bra{0}) - \lambda I = \sum_{t=0}^{L-1} d_t (S_t^{\mathrm{clock}})^\dagger S_t^{\mathrm{clock}} + d_L (I_{\mathrm{work}} \otimes \ket{L}\bra{L})^\dagger(I_{\mathrm{work}} \otimes \ket{L}\bra{L}),
+\end{equation}
+where $S_t^{\mathrm{clock}} := U_{t+1} \otimes \ket{t+1}\bra{t} + \ell_t I_{\mathrm{work}} \otimes \ket{t+1}\bra{t+1}$ has work-Pauli degree at most $\wt(U_{t+1})$.
+\item \emph{Constant work-degree $d = 2$ Mirror-GHZ collapse (all $n_{\mathrm{data}} \ge 2$).} For every integer $n_{\mathrm{data}} \ge 2$, let $C_{\mathrm{GHZ}}(n_{\mathrm{data}}) := E^\dagger Z_0 E$ be the $(n_{\mathrm{data}} + 1)$-qubit pure-rational Mirror-GHZ circuit ($L = 2n_{\mathrm{data}} + 1$, $N = 2n_{\mathrm{data}} + 2$) with encoder $E = \CNOT_{0 \to n_{\mathrm{data}}-1} \cdots \CNOT_{0 \to 1} (H_0 \otimes H_{\mathrm{anc}})$ (using $H_0 \otimes H_{\mathrm{anc}}$ so every gate is pure-$\Q$ and of work-degree $\le 2$). Setting $\alpha := \frac{1}{8(n_{\mathrm{data}}+1)} = \frac{1}{4N}$ and $\mu := \frac{\alpha}{2(1+\alpha)} = \frac{1}{2(4N+1)} = \Theta(L^{-1})$, the shifted Hamiltonian $H_C - \lambda I$ admits an explicit pure-rational work-degree-$2$ Exact-Clock FK ncSoS decomposition $H_C - \lambda I = \sum_j w_j S_j^\dagger S_j$ ($w_j \in \Q_{>0}$, $S_j \in \mathcal{V}_2$) at both the conservative shift $\lambda_{\mathrm{cons}} := \frac{\mu}{2N^2} = \Theta(L^{-3})$ and the tight shift $\lambda_{\mathrm{tight}} := \frac{\mu}{4N} = \Theta(L^{-2})$ matching $\lambda_{\min}(H_C) = \Theta(L^{-2})$. Moreover, for every $n_{\mathrm{data}} \ge 5$, the midpoint forward and backward states $\ket{\phi_{n_{\mathrm{data}}}} = \ket{\mathrm{GHZ}_+}\ket{+}$ and $\ket{\chi_{n_{\mathrm{data}}}} = \ket{\mathrm{GHZ}_-}\ket{+}$ have identical expectations on all data Paulis of weight $\le 2d = 4 < n_{\mathrm{data}}$ (though the quantum repetition-code distance of $\operatorname{span}\{\ket{0^{n_{\mathrm{data}}}}, \ket{1^{n_{\mathrm{data}}}}\}$ is $1$ since $\bra{\mathrm{GHZ}_+} Z_0 \ket{\mathrm{GHZ}_-} = 1$), proving that $(2d)$-local midpoint indistinguishability alone does not obstruct constant-degree Exact-Clock FK refutations.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of~(1).} Conjugate $H_C$ by the history-space gauge unitary $W_{\mathrm{hist}} := \sum_{t=0}^L (U_t \cdots U_1)^\dagger \otimes \ket{t}\bra{t}$ (cf.~\cite[Lemma~4.4, Eq.~(4.12)]{watson19}):
+\[
+W_{\mathrm{hist}} H_C W_{\mathrm{hist}}^\dagger = H_{\mathrm{in}} \otimes \ket{0}\bra{0} + I_{\mathrm{work}} \otimes \Delta_{\mathrm{path}} + (U^\dagger H_{\mathrm{out}} U) \otimes \ket{L}\bra{L}.
+\]
+Because $0 \preceq U^\dagger H_{\mathrm{out}} U \preceq I$ and $\beta(C) = -1$ gives $\bra{0^n} U^\dagger H_{\mathrm{out}} U \ket{0^n} = \frac{1 - (-1)}{2} = 1$, we have $(U^\dagger H_{\mathrm{out}} U)\ket{0^n} = \ket{0^n}$ while $H_{\mathrm{in}}\ket{0^n} = 0$. Therefore $\mathcal{H}_0 := \operatorname{span}\{\ket{0^n}\} \otimes \C^N$ is an exact reducing subspace on which $W_{\mathrm{hist}} H_C W_{\mathrm{hist}}^\dagger$ restricts to $M_L := \Delta_{\mathrm{path}} + \ket{L}\bra{L}$. On the orthogonal complement $\mathcal{H}_0^\perp = \ket{0^n}^\perp \otimes \C^N$, $H_{\mathrm{in}} \succeq I$ and $U^\dagger H_{\mathrm{out}} U \succeq 0$, so $W_{\mathrm{hist}} H_C W_{\mathrm{hist}}^\dagger|_{\mathcal{H}_0^\perp} \succeq I \otimes (\Delta_{\mathrm{path}} + \ket{0}\bra{0})$, which is unitarily equivalent to $I \otimes M_L$ via clock reversal $\ket{t} \mapsto \ket{L - t}$. Hence $\lambda_{\min}(H_C) = \lambda_{\min}(M_L)$ identically.
+
+Set $\theta := \frac{\pi}{2N}$ and define $v_t := \cos\!\bigl(\frac{(2t+1)\pi}{4N}\bigr)$ for $0 \le t \le N - 1$. Then $v_t > 0$ for all $t$, $v_{-1} = v_0$, $v_N = \cos(\frac{\pi}{2} + \frac{\pi}{4N}) = -v_{N-1}$, and the trigonometric identity $\cos(a - \theta) + \cos(a + \theta) = 2\cos(\theta)\cos(a)$ verifies $(M_L v)_t = (1 - \cos\theta)v_t$ for every $0 \le t \le L$ (checking boundaries: $(M_L v)_0 = \frac{1}{2}(v_0 - v_1) = (1 - \cos\theta)v_0$ using $v_{-1} = v_0$, and $(M_L v)_L = \frac{3}{2}v_L - \frac{1}{2}v_{L-1} = (1 - \cos\theta)v_L$ using $v_{L+1} = -v_L$). Because $2I_N - M_L$ is an irreducible nonnegative tridiagonal matrix (off-diagonals $+\frac{1}{2}$) and $v > 0$, Perron--Frobenius proves $\lambda_{\min}(M_L) = 1 - \cos(\frac{\pi}{2N}) = 2\sin^2(\frac{\pi}{4N})$. Finally, for all $N \ge 2$, $x := \frac{\pi}{4N} \in (0, \frac{\pi}{8}]$; strict concavity of $\sin$ on $[0, \frac{\pi}{2}]$ gives $\frac{\sin x}{x} \ge \frac{\sin(\pi/8)}{\pi/8}$, whence
+\[
+2\sin^2\!\left(\frac{\pi}{4N}\right) \ge \frac{8\sin^2(\pi/8)}{N^2} = \frac{4 - 2\sqrt{2}}{N^2} > \frac{1}{N^2},
+\]
+since $(4 - 1)^2 = 9 > 8 = (2\sqrt{2})^2$.
+
+\medskip
+\noindent\emph{Proof of~(2).} By strict positive definiteness of $M_{\mathrm{clk}}$, Gaussian elimination without pivoting yields unique $d_0, \dots, d_L > 0$ and $\ell_0, \dots, \ell_{L-1} \in \R$ such that
+\[
+M_{\mathrm{clk}} = \sum_{t=0}^{L-1} d_t (\ket{t} + \ell_t\ket{t+1})(\bra{t} + \ell_t\bra{t+1}) + d_L \ket{L}\bra{L},
+\]
+matching diagonal entries $d_t + d_{t-1}\ell_{t-1}^2 = (M_{\mathrm{clk}})_{t,t}$ and off-diagonals $d_t \ell_t = -\frac{1}{2}$. Expanding $(S_t^{\mathrm{clock}})^\dagger S_t^{\mathrm{clock}}$ using unitarity $U_{t+1}^\dagger U_{t+1} = I_{\mathrm{work}}$ gives
+\[
+d_t (S_t^{\mathrm{clock}})^\dagger S_t^{\mathrm{clock}}
+= d_t I_{\mathrm{work}} \otimes \ket{t}\bra{t} + d_t \ell_t^2 I_{\mathrm{work}} \otimes \ket{t+1}\bra{t+1}
+  + d_t \ell_t \bigl(U_{t+1}\otimes\ket{t+1}\bra{t} + U_{t+1}^\dagger\otimes\ket{t}\bra{t+1}\bigr).
+\]
+Summing $t = 0, \dots, L - 1$ and adding $d_L I_{\mathrm{work}} \otimes \ket{L}\bra{L}$ reproduces $H_{\mathrm{prop}} + \mu_{\mathrm{in}}(I_{\mathrm{work}}\otimes\ket{0}\bra{0}) - \lambda I$ identically, while each $S_t^{\mathrm{clock}}$ has work-Pauli weight $\wt(U_{t+1})$.
+
+\medskip
+\noindent\emph{Proof of~(3).} Let $n := n_{\mathrm{data}} \ge 2$, $L = 2n + 1$, and $N = L + 1 = 2n + 2$. Split $H_{\mathrm{prop}} = \frac{1}{2}H_{\mathrm{prop}} + \frac{1}{2}H_{\mathrm{prop}}$. Define the center telescoping operator $T_0 := I \otimes \ket{0}\bra{n+1} - Z_0 \otimes \ket{0}\bra{n}$ (so $T_0^\dagger T_0 = 2 H_{\mathrm{prop}, n+1}$). For each step $k = 1, \dots, n$, the mirror gates $U_k := U_{n+1-k} = U_{n+1+k}$ are self-inverse and satisfy $U_k Q_{k-1} U_k = Q_k$, where $Q_0 = \cdots = Q_{n-1} = Z_0$ (since every $\CNOT_{0\to j}$ commutes with $Z_0$) and $Q_n = X_0$ (since $(H_0 \otimes H_{\mathrm{anc}}) Z_0 (H_0 \otimes H_{\mathrm{anc}}) = X_0$). Define inductively $T_k := I \otimes \ket{0}\bra{n+1+k} - Q_k \otimes \ket{0}\bra{n-k}$ (work-degree $1$!), together with the work-degree-$\le 2$ operators
+\begin{align*}
+A_k &:= I \otimes \ket{0}\bra{n+1+k} - U_k \otimes \ket{0}\bra{n+k}, &
+B_k &:= U_k Q_{k-1} \otimes \ket{0}\bra{n+1-k} - Q_k \otimes \ket{0}\bra{n-k}, \\
+X_k &:= (U_k \otimes I) T_{k-1}, &
+W_k &:= A_k + B_k.
+\end{align*}
+Observe that $A_k^\dagger A_k = 2 H_{\mathrm{prop}, n+1+k}$, $B_k^\dagger B_k = 2 H_{\mathrm{prop}, n+1-k}$ (using $Q_{k-1}^2 = Q_k^2 = I$ and $U_k Q_{k-1} = Q_k U_k$), $X_k^\dagger X_k = T_{k-1}^\dagger T_{k-1}$, and $T_k = X_k + W_k$. The two exact algebraic identities
+\begin{align*}
+\frac{1}{k} X_k^\dagger X_k + W_k^\dagger W_k - \frac{1}{k+1} T_k^\dagger T_k &= \frac{1}{k(k+1)}(X_k - k W_k)^\dagger(X_k - k W_k), \\
+2 A_k^\dagger A_k + 2 B_k^\dagger B_k - W_k^\dagger W_k &= (A_k - B_k)^\dagger(A_k - B_k)
+\end{align*}
+sum telescopically over $k = 1, \dots, n$ (after dividing by $8$, keeping the spare $\frac{1}{8}T_0^\dagger T_0 = \frac{1}{4}H_{\mathrm{prop}, n+1}$) to give
+\begin{equation}\label{eq:mirror-tele}
+\frac{1}{2}H_{\mathrm{prop}} = \alpha\, T_n^\dagger T_n + \frac{1}{8}T_0^\dagger T_0 + \sum_{k=1}^n \left[\frac{1}{8k(k+1)}(X_k - k W_k)^\dagger(X_k - k W_k) + \frac{1}{8}(A_k - B_k)^\dagger(A_k - B_k)\right],
+\end{equation}
+where $\alpha = \frac{1}{8(n+1)} = \frac{1}{4N}$ and every operator on the right has work-degree $\le 2$.
+
+Next, isolate the qubit-$0$ endpoint operator $M_0 := P_{0,\downarrow}\otimes\ket{0}\bra{0} + P_{0,\downarrow}\otimes\ket{L}\bra{L} + \alpha T_n^\dagger T_n$ (leaving the remaining $n$ input projectors $\frac{I - Z_q}{2}\otimes\ket{0}\bra{0}$ as degree-$1$ squares), where $P_{0,\uparrow} := \frac{I+Z_0}{2}$ and $P_{0,\downarrow} := \frac{I-Z_0}{2}$. Because $T_n = I\otimes\ket{0}\bra{L} - X_0\otimes\ket{0}\bra{0}$ decouples orthogonally into $(P_{0,\uparrow}, L) \leftrightarrow (P_{0,\downarrow}, 0)$ and $(P_{0,\downarrow}, L) \leftrightarrow (P_{0,\uparrow}, 0)$, setting $\mu := \frac{\alpha}{2(1+\alpha)} = \frac{1}{2(4N+1)}$ gives the exact work-degree-$1$ square decomposition
+\begin{align*}
+M_0 - \mu(I \otimes \ket{0}\bra{0})
+&= \alpha(P_{0,\uparrow}\otimes\ket{0}\bra{L} - P_{0,\uparrow}X_0\otimes\ket{0}\bra{0})^\dagger(\cdots) + (1 - \mu)(P_{0,\downarrow}\otimes\ket{0}\bra{0})^\dagger(\cdots) \\
+&\quad + (1 + \alpha)\Bigl(P_{0,\downarrow}\otimes\ket{0}\bra{L} - \frac{\alpha}{1+\alpha}P_{0,\downarrow}X_0\otimes\ket{0}\bra{0}\Bigr)^\dagger(\cdots) + \mu(P_{0,\uparrow}\otimes\ket{0}\bra{0})^\dagger(\cdots).
+\end{align*}
+It remains to decompose $\frac{1}{2}H_{\mathrm{prop}} + \mu(I \otimes \ket{0}\bra{0}) - \lambda I = \frac{1}{2}[H_{\mathrm{prop}} + 2\mu(I\otimes\ket{0}\bra{0}) - 2\lambda I]$ via Part~(2). For any vector $x \in \R^N$, writing $x_t = x_0 + \sum_{s=1}^t (x_s - x_{s-1})$ and applying Cauchy--Schwarz yields
+\[
+x_t^2 \le 2x_0^2 + 2t \sum_{s=1}^{N-1}(x_s - x_{s-1})^2 \implies
+\|x\|_2^2 \le 2N x_0^2 + N(N-1)\sum_{s=1}^{N-1}(x_s - x_{s-1})^2.
+\]
+Comparing against $x^\top(\Delta_{\mathrm{path}} + 2\mu\ket{0}\bra{0})x = 2\mu x_0^2 + \frac{1}{2}\sum_{s=1}^{N-1}(x_s - x_{s-1})^2$ at $\lambda_{\mathrm{tight}} = \frac{\mu}{4N}$ gives both $2\lambda_{\mathrm{tight}}\cdot 2N = \mu < 2\mu$ and $2\lambda_{\mathrm{tight}}\cdot N(N-1) = \frac{\mu}{2}(2n+1) = \frac{2n+1}{4(8n+9)} < \frac{1}{16} < \frac{1}{2}$ for all $n \ge 2$. Thus $\Delta_{\mathrm{path}} + 2\mu\ket{0}\bra{0} - 2\lambda I \succ 0$ holds universally for every $n_{\mathrm{data}} \ge 2$ at both $\lambda_{\mathrm{tight}} = \Theta(L^{-2})$ and $\lambda_{\mathrm{cons}} = \frac{\mu}{2N^2} = \Theta(L^{-3})$, so Part~(2) completes the work-degree-$2$ ncSoS certificate. Finally, at midpoint $t = n_{\mathrm{data}}$, $\ket{\phi_n} = \frac{\ket{0^n}+\ket{1^n}}{\sqrt{2}}\ket{+}$ and $\ket{\chi_n} = \frac{\ket{0^n}-\ket{1^n}}{\sqrt{2}}\ket{+}$ agree identically on all data Paulis of weight $< n_{\mathrm{data}}$, which includes all weight-$\le 4 = 2d$ operators whenever $n_{\mathrm{data}} \ge 5$.
+\end{proof}
+
+In \texttt{verify.py} (Check~02), exact rational $LDL^\top$ certifies $M_L - (L+1)^{-2}I \succ 0$ across all tested circuit lengths $L \in \{1, 2, 3, 4, 5, 6, 8, 12, 16, 40, 96\}$, continuant root brackets and strict-PD Sylvester inertia certify $\lambda_{\min}(M_L)$ at $L = 1, 2, 3$, dense matrix-level Mirror-GHZ work-degree-$2$ certificates match $H_C - \lambda I$ entry-for-entry at both $\lambda_{\mathrm{cons}}$ and $\lambda_{\mathrm{tight}}$ for $n_{\mathrm{data}} = 2$ ($\frac{1}{3600}, \frac{1}{1200}$; $17$ squares) and $n_{\mathrm{data}} = 3$ ($\frac{1}{8448}, \frac{1}{2112}$; $22$ squares), all-$n$ scalar tridiagonal pivots are certified up to $n_{\mathrm{data}} = 50$, and sparse simulation at $n_{\mathrm{data}} = 5$ checks all $781/781$ weight-$\le 4$ data Paulis match identically while $X^{\otimes 5}$ gives $+1$ versus $-1$.
+
+\subsection{Theorem~\ref{thm:positive-ub}: Positive Refutation Upper-Bound Certificates and Tracked Operator Weights}
+
+Before turning to lower bounds, we establish exact refutation \emph{upper bounds} and tracked operator weights on four sharp-promise benchmark families, explicitly distinguishing upper bounds from minimum refutation degree lower bounds $d^*$.
+
+\begin{theorem}[Positive sharp-promise refutation upper bounds and tracked operator weights]\label{thm:positive-ub}
+The following exact sharp-promise ($\beta = -1$) refutation upper-bound certificates hold (without claiming minimum refutation degree lower bounds $d^*$):
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{(P1) Clifford control $H Z H$:} Admits an exact work-degree-$1$ Exact-Clock FK ncSoS certificate over $\Q(\zeta_8)$ (matching $H_C - \lambda_1 I$ identically at $\lambda_1 = \frac{1}{1088}$) and a degree-$1$ Heisenberg-wire refutation.
+\item \emph{(P2) $3$-qubit non-commuting $\CCZ$ gadgets (non-stabilizer $2^{-M_2}(\ket{\CCZ}) = \frac{11}{32} < 1$):}
+  (a)~On $C_{\CCZ, q_1} := H^{\otimes 3} Z_1 \CZ_{1,2} \CCZ_{0,1,2} X_0 \CCZ_{0,1,2} H^{\otimes 3}$ (readout $Z_1 = -1$), backward single-path Heisenberg tracking peaks at Pauli weight $3$ ($\CCZ X_0 \CCZ = X_0 \CZ_{1,2}$);
+  (b)~on the grouped $6$-gate $q_0 \leftrightarrow q_1$-swapped circuit $C_{\CCZ, \mathrm{fk}}$, exact $\Q(\sqrt{2})$ $LDL^\top$ certifies $H_C - \frac{1}{64}I \succ 0$ across all $56$ pivots; and
+  (c)~on $C_{\CCZ, q_0} := H^{\otimes 3} Z_0 \CZ_{1,2} \CCZ_{0,1,2} X_0 \CCZ_{0,1,2} H^{\otimes 3}$, there is an explicit $17$-term ordered-word refutation $2I = \sum_{r=1}^{17} L_r G_r R_r$ in the original degree-$3$ $\CCZ$ Heisenberg gate ideal and left-ideal boundary constraints with every term having \emph{unreduced} degree $\deg(L_r) + \deg(G_r) + \deg(R_r) \le 4$ before cancellation (NPA level $d = 2$), proving that tracked weight $3$ is strictly an upper bound rather than a lower bound on refutation degree.
+\item \emph{(P3) $2$-qubit non-mirror $6$-$T$ Clifford+$T$ $\CS$-interference circuit $C_{\CS, 6T}$:} Passes through the magic state $\CS\ket{++}$ ($2^{-M_2} = \frac{7}{16} < 1$) and admits exact $\Q(\zeta_8)$ backward Heisenberg tracking of maximum Pauli weight $2$.
+\item \emph{(P4) $6$-qubit two-oracle-stage ($5$-layer) cubic bent-function R\"otteler hidden-shift circuit~\cite{rotteler10}:} For $f(x, y) = x \cdot y + y_0 y_1 y_2$ and $f^*(u, v) = u \cdot v + u_0 u_1 u_2$ with shift $s = e_0$, the $5$-layer circuit $H^{\otimes 6} D_{f^*} H^{\otimes 6} D_{f(\cdot \oplus e_0)} H^{\otimes 6}$ admits a gate-derived sparse ordered-word degree-$6$ Heisenberg-wire refutation consulting all $5$ circuit layers (and failing under each of the $4$ single-gate deletions dropping $\CCZ_{0,1,2}$, $H_1$, $H_2$, or $H_3$). Moreover, for the generalized degree-$k$ bent family $f_k(x, y) = x \cdot y + \prod_{j=0}^{k-1} y_j$ on $2k$ qubits, the exact Walsh--Hadamard transform of the single-wire phase derivative $(-1)^{f_k(x, y) \oplus f_k(x, y \oplus e_i)}$ has exact maximum Pauli weight $k + 1$ and top Walsh coefficient $(-1)^k 2^{2-k}$ (verified by exact integer FWHT for all $k \in \{2, \dots, 8\}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1), (2a--2b), and~(3) follow by direct finite matrix conjugation and exact $\Q(\zeta_8)$ / $\Q(\sqrt{2})$ $LDL^\top$ certification (reproduced in \texttt{verify.py}, Check~03). For~(2c), let $C_t := \frac{1}{2}(I + Z_1^{(t)} + Z_2^{(t)} - Z_1^{(t)}Z_2^{(t)})$ denote the degree-$2$ $\CZ_{1,2}$ polynomial at layer $t$, and let $g_1 := X_0^{(2)} - X_0^{(1)} C_1$ and $g_2 := X_0^{(4)} - X_0^{(3)} C_3$ be the original degree-$3$ $\CCZ$ Heisenberg gate relations across layers $1 \to 2$ and $3 \to 4$. Using $(X_0^{(2)})^2 = I$ and telescoping $C_1 - C_3$ through untouched $Z_1, Z_2$ relations across layers $1 \to 2 \to 3$, the explicit identity
+\begin{align*}
+2I &= X_0^{(2)} g_1 + X_0^{(2)} C_1 \bigl[(X_0^{(1)} - Z_0^{(0)}) + (Z_0^{(0)} - I)\bigr] + X_0^{(2)}(C_1 - C_3) \\
+   &\quad + (X_0^{(2)} - X_0^{(3)})C_3 - g_2 + \bigl[(X_0^{(4)} - X_0^{(5)}) + (X_0^{(5)} + X_0^{(6)}) + (Z_0^{(7)} - X_0^{(6)}) - (Z_0^{(7)} - I)\bigr]
+\end{align*}
+expands into $17$ elementary terms $L_r G_r R_r$ with $R_r = I$ on both boundary terms $Z_0^{(0)} - I$ and $Z_0^{(7)} - I$, where every term satisfies $\deg(L_r) + \deg(G_r) + \deg(R_r) \le 4$ prior to any cancellation (e.g.\ $X_0^{(2)} g_1$ has unreduced degree $1 + 3 = 4$ and $X_0^{(2)} C_1 (Z_0^{(0)} - I)$ has unreduced degree $3 + 1 = 4$). For~(4), pulling $Z_0^{(5)}$ back through layers $5, 4$ yields $D(Z_3^{(3)}) \cdot X_0^{(3)} \CZ_{1,2}^{(3)}$ (word length $4$); substituting layers $3, 2, 1, 0$ while keeping $D := Z_3^{(3)}$ leftmost and eliminating $Z_2^{(0)}, Z_1^{(0)}, Z_3^{(0)}$ on the right via~\eqref{eq:left-ideal-bdry} never exceeds ordered-word degree~$6$, while $f_k(x, y) \oplus f_k(x, y \oplus e_i) = x_i \oplus \prod_{j \neq i} y_j$ has exact Boolean Fourier expansion $(-1)^{x_i}\bigl(1 - 2^{2-k}\sum_{S \subseteq [k]\setminus\{i\}} (-1)^{|S|}\prod_{j \in S} Z_{y_j}\bigr)$, whose unique top term $(-1)^k 2^{2-k} X_{y_i} Z_{x_i}\prod_{j \neq i} Z_{y_j}$ has Pauli weight $k + 1$.
+\end{proof}
+
+\section{Linear Degree Lower Bounds Against Multi-Layer Heisenberg-Wire ncSoS}
+
+Throughout Sections~3 and~5, every graph $G = (V, E)$ is a \emph{finite connected simple (loopless, undirected) $k$-regular graph} with $k \ge 3$ and $m = |V| \ge 4$, edge boundary $\partial S := \{\{u, v\} \in E : |\{u, v\} \cap S| = 1\}$, and edge Cheeger constant
+\begin{equation}\label{eq:cheeger}
+h(G) := \min_{1 \le |S| \le \lfloor m/2 \rfloor} \frac{|\partial S|}{|S|} > 0.
+\end{equation}
+For any odd-parity vertex charge vector $b \in \F_2^m$ ($\sum_{v \in V} b_v \equiv 1 \pmod 2$), the parity sum $\sum_{v \in V}(b_v \oplus \sum_{e \ni v} x_e) = \sum_{v \in V} b_v = 1$ holds identically for every $x \in \F_2^E$, yielding a rejecting sharp-promise circuit ($\beta = -1$).
+
+\subsection{Theorem~\ref{thm:heisenberg-clifford}: Pure-Clifford Tseitin Lower Bound in Architecture~I}
+
+Given a $3$-regular graph $G = (V, E)$ ($m \ge 4$, $|E| = \frac{3}{2}m$) and odd $b \in \F_2^m$, define the pure-Clifford Tseitin circuit $C_{\mathrm{Tseitin}}(G, b)$ on $n = |E| + m + 1 = \frac{5}{2}m + 1$ qubits (edge register $E$, vertex register $V$, output qubit $q_{\mathrm{out}}$):
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Stage 1:} Apply $H^{\otimes E}$ to all edge qubits.
+\item \emph{Stage 2:} For each $v \in V$ with incident edges $e_0, e_1, e_2$, apply $\CNOT_{e_0 \to v}$, $\CNOT_{e_1 \to v}$, $\CNOT_{e_2 \to v}$, followed by $X_v^{b_v}$.
+\item \emph{Stage 3:} For $v = 0, \dots, m - 1$, apply $\CNOT_{v \to q_{\mathrm{out}}}$, and read out $Z_{\mathrm{out}}$.
+\end{itemize}
+Clearly $C_{\mathrm{Tseitin}}(G, b)$ is a sharp-promise rejecting ($\beta = -1$) Clifford circuit (and hence classically decidable in $\Pcls$ by Gottesman--Knill~\cite{gottesman98,ag04}).
+
+\begin{theorem}[Heisenberg-wire ncSoS lower bound on pure-Clifford Tseitin]\label{thm:heisenberg-clifford}
+Let $G = (V, E)$ be a finite connected simple $3$-regular graph on $m \ge 4$ vertices with Cheeger constant $h(G) > 0$, let $b \in \F_2^m$ have odd parity, and set
+\[
+s_{\min} := \lfloor m/4 \rfloor \ge 1, \qquad a := \min(h(G), 1)\,(s_{\min} + 1).
+\]
+For every integer degree $d \ge 1$ satisfying $8d < a$ (equivalently $d \le \lceil a/8 \rceil - 1$), Architecture~I (Multi-Layer Heisenberg-Wire ncSoS, even with all cross-layer Pauli commutation relations supplied for free and using the state-level left-ideal boundary convention~\eqref{eq:left-ideal-bdry}) admits a normalized degree-$d$ PSD pseudo-expectation $\pE$ satisfying every gate and boundary constraint together with the false acceptance constraint $\pE[P(Z_{\mathrm{out}}^{(L)} - I)] = 0$. Consequently, any Heisenberg-wire ncSoS refutation requires degree $d^* \ge \lceil a/8 \rceil = \Omega(h(G)n)$ (and $d^* = \Omega(n)$ on constant-degree $3$-regular expanders~\cite{hlw06}).
+\end{theorem}
+
+\begin{proof}
+We give the complete six-step signed wire-group extension proof.
+
+\emph{Step 0 (Pre-normal-form contractions and initial Hadamard sector swap).}
+Every untouched-wire identity $P_q^{(t)} = P_q^{(t-1)}$ has central pullback $\Phi = +I$ and touches zero active vertices; contracting consecutive untouched layers of each qubit into a single canonical wire variable is an exact degree- and active-set-preserving isomorphism. Similarly, at each vertex $v \in V$ with charge bit $b_v \in \{0, 1\}$, the final single-qubit charge-flip gate $X_v^{b_v}$ induces the signed degree-$1$ wire contraction
+\begin{equation}\label{eq:step0-charge-flip}
+Z_{v,\mathrm{post}} = (-1)^{b_v} r_v, \qquad X_{v,\mathrm{post}} = X_{v,\mathrm{pre}},
+\end{equation}
+where $r_v$ denotes the pre-flip vertex $Z$-wire (absorbing $(-1)^{b_v}$ directly into the third incident CNOT relation $u_{v, 2} y_v z_{e_2} = (-1)^{b_v}$ for $y_v := Z_{v,\mathrm{post}}$). Finally, before forming canonical normal forms, apply the exact degree-$1$ central identifications of Stage~$1$ ($H^{\otimes E}$) on every edge $e \in E$:
+\[
+Z_e^{(0)} \longleftrightarrow X_e^{(1)}, \qquad X_e^{(0)} \longleftrightarrow Z_e^{(1)}.
+\]
+Partition all contracted wire variables into two reassigned sectors: $W_Z$ containing $z_e := Z_e^{(1)}$ ($= X_e^{(0)}$), all vertex $Z$-wires $\{u_{v,0}, u_{v,1}, u_{v,2}, y_v\}$, and all output-chain $Z$-wires $\{w_0, \dots, w_m\}$; and $W_X$ containing $x_e := X_e^{(1)}$ ($= Z_e^{(0)}$) and all vertex/output $X$-wires. Every wire in $W_Z$ pulls back to layer $0$ as a signed Pauli of the form $X_E \otimes Z_V \otimes Z_{\mathrm{out}}$, whereas every wire in $W_X$ pulls back as $Z_E \otimes X_V \otimes X_{\mathrm{out}}$. Consequently, \emph{each reassigned sector $W_Z$ and $W_X$ is internally commuting} (every intra-sector symplectic inner product vanishes identically).
+
+\emph{Step 1 (Wire Pauli group $G_{\mathrm{wire}}$ and central phases).}
+Endow the wire Pauli group $G_{\mathrm{wire}}$ with $P^2 = I$ and $AB = (-1)^{\omega(\Phi(A), \Phi(B))} BA$, where $\Phi$ is the exact Clifford pullback to layer~$0$ and $\omega$ is the layer-$0$ Pauli symplectic form. Because $W_Z$ and $W_X$ are internally commuting, every wire word admits a unique canonical Hermitian form
+\[
+M(u_Z, u_X) := i^{\omega_0(u_Z, u_X)} Z^{u_Z} X^{u_X}, \qquad
+\omega_0(u_Z, u_X) := \omega\bigl(\Phi(Z^{u_Z}), \Phi(X^{u_X})\bigr) \in \{0, 1\},
+\]
+obeying $M(u) M(v) = i^{\phi(u, v)} M(u \oplus v)$ with $\phi(u, v) \equiv \omega_0(u) + \omega_0(v) - \omega_0(u \oplus v) + 2\omega(\Phi(Z^{v_Z}), \Phi(X^{u_X})) \pmod 4$.
+
+\emph{Step 2 ($5$-bit partial-vertex expansion inequality).}
+In elementary $2$-qubit CNOT form, each vertex $v \in V$ owns five $Z$-constraints: $I_v$ ($u_{v,0} = 1$), $A_{v,1}$ ($u_{v,0} u_{v,1} z_{e_0} = 1$), $A_{v,2}$ ($u_{v,1} u_{v,2} z_{e_1} = 1$), $A_{v,3}$ ($u_{v,2} y_v z_{e_2} = (-1)^{b_v}$), and $C_{\mathrm{chain}, v}$ ($w_v w_{v+1} y_v = 1$), plus the two global endpoint constraints $C_{\mathrm{in, out}}$ ($w_0 = 1$) and $C_{\mathrm{false, out}}$ ($w_m = 1$). Let $J$ be any subset of $Z$-constraints with active vertex set $A(J) \subseteq V$. At each $v \in A(J)$ with nonempty $5$-bit activation mask $(b_0, b_1, b_2, b_3, b_4) \neq 0^5$, the count of surviving private wires on $\{u_{v,0}, u_{v,1}, u_{v,2}, y_v\}$ is $p_v = (b_0 \oplus b_1) + (b_1 \oplus b_2) + (b_2 \oplus b_3) + (b_3 \oplus b_4)$, and the number of fired incident edges is $e_v = b_1 + b_2 + b_3$. Partition $A(J) = F \sqcup P$ where $F := \{v \in A(J) : b_1 = b_2 = b_3 = 1\}$ ($4$ masks, $e_v = 3$) and $P := A(J) \setminus F$ ($27$ masks). Exhaustive inspection of all $27$ partial masks (verified in Check~04) confirms that every $v \in P$ satisfies $p_v \ge 1$ and $e_v \le 2 p_v$.
+
+Decompose the total support size of $\prod J$ across the three pairwise-disjoint wire classes---edge wires $\{z_e\}$, private vertex wires, and output-chain wires $\{w_0, \dots, w_m\}$:
+\[
+s := |\supp(J)| = s_{\mathrm{edge}} + p + s_{\mathrm{chain}} \ge s_{\mathrm{edge}} + p,
+\qquad p := \sum_{v \in A(J)} p_v \ge |P|
+\]
+(global endpoint constraints $w_0, w_m$ can reduce $s_{\mathrm{chain}} \ge 0$ but never alter $p$ or $s_{\mathrm{edge}}$). Since $s_{\mathrm{edge}} \ge |\partial F| - \sum_{v \in P} e_v \ge |\partial F| - 2p$, we get $s \ge s_{\mathrm{edge}} + p \ge |\partial F| - p$. Whenever $|A(J)| \le \lfloor m/2 \rfloor$, $|F| \le \lfloor m/2 \rfloor$ implies $|\partial F| \ge h(G)|F|$, so $2s \ge s + p \ge h(G)|F|$; adding $s \ge p \ge |P| \ge \min(h(G), 1)|P|$ yields
+\begin{equation}\label{eq:thm4-support}
+3|\supp(J)| \ge \min(h(G), 1)\,|A(J)|
+\qquad \bigl(\text{and conservatively } 4|\supp(J)| \ge \min(h(G), 1)\,|A(J)|\bigr).
+\end{equation}
+
+\emph{Step 3 (Uniqueness and multiplicativity of $\chi_{\mathrm{loc}}$).}
+Define the local $Z$-support family $C_{Z,\mathrm{loc}} := \{\supp(J) : |A(J)| \le s_{\min},\; |\supp(J)| \le 2d\}$. Note $3s_{\min} \le \frac{3}{4}m < m$ for all $m \ge 4$. If $\supp(J_1) = \supp(J_2)$ with $|A(J_r)| \le s_{\min}$, then $J_\Delta := J_1 \triangle J_2$ has $\supp(J_\Delta) = \emptyset$ and $|A(J_\Delta)| \le 2s_{\min} < m$, omitting some vertex $v^* \notin A(J_\Delta)$. The modified YES-circuit $C_{\mathrm{Tseitin}}(G, b \oplus e_{v^*})$ has even parity, hence possesses a genuine stabilizer state simultaneously satisfying every constraint in $J_\Delta$, forcing equal product signs. Thus $\chi_{\mathrm{loc}} : C_{Z,\mathrm{loc}} \to \{+1, -1\}$ is well-defined; identically, any triple $u_1 \oplus u_2 = u_3$ in $C_{Z,\mathrm{loc}}$ touches $\le 3s_{\min} < m$ vertices, so an omitted-vertex YES-circuit witnesses $\chi_{\mathrm{loc}}(u_1)\chi_{\mathrm{loc}}(u_2) = \chi_{\mathrm{loc}}(u_3)$. Meanwhile, the reassigned $X$-constraint subgroup $C_X$ is globally consistent (witnessed by $\ket{0^n}$) with global character $\chi_X : C_X \to \{+1, -1\}$.
+
+\emph{Step 4 (Transitivity via expansion gap).}
+On degree-$\le d$ canonical Paulis $A = M(u_Z, u_X)$, $B = M(v_Z, v_X)$, define $A \sim B$ iff $u_X \oplus v_X \in C_X$ and $u_Z \oplus v_Z \in C_{Z,\mathrm{loc}}$. If $A \sim B \sim C$, then $u_X \oplus w_X \in C_X$ because $C_X$ is a subspace, while $u_Z \oplus w_Z = \supp(J_1 \triangle J_2)$ with $|A(J_1 \triangle J_2)| \le 2s_{\min} \le \lfloor m/2 \rfloor$ and $|\supp(J_1 \triangle J_2)| \le \deg(A) + \deg(C) \le 2d$. If $|A(J_1 \triangle J_2)| \ge s_{\min} + 1$, then~\eqref{eq:thm4-support} gives $6d \ge 3|\supp| \ge a$ (and $8d \ge 4|\supp| \ge a$), contradicting $8d < a$. Hence $|A(J_1 \triangle J_2)| \le s_{\min}$, so $A \sim C$.
+
+\emph{Step 5 (Phase-correct rank-$1$ PSD blocks and factorization independence).}
+For degree-$\le d$ Paulis $A = M(u), B = M(v)$ with $A^\dagger B = i^{\phi(u,v)} M(u \oplus v)$, define
+\[
+\pE[A^\dagger B] :=
+\begin{cases}
+i^{\phi(u,v)} \chi_X(u_X \oplus v_X) \chi_{\mathrm{loc}}(u_Z \oplus v_Z) & \text{if } A \sim B,\\
+0 & \text{otherwise.}
+\end{cases}
+\]
+Every element of $C_Z$ pulls back to pure $Z$ on $V \cup \{q_{\mathrm{out}}\}$ (zero edge-$X$) and every element of $C_X$ pulls back to pure $Z$ on $E$ (or $+I$), so $\omega(\Phi(C_Z), \Phi(C_X)) = 0$ identically. Choosing one representative $R_\alpha$ in each $\sim$-class $\mathcal{E}_\alpha$ and setting $u_B^{(\alpha)} := \pE[R_\alpha^\dagger B] \in \{\pm 1, \pm i\}$ and $v_B^{(\alpha)} := \overline{u_B^{(\alpha)}}$, mutual commutativity of $C_X \times C_Z$ and Step~3 multiplicativity yield $\pE[A^\dagger B] = \overline{u_A^{(\alpha)}}\, u_B^{(\alpha)} = v_A^{(\alpha)} \overline{v_B^{(\alpha)}}$ for all $A, B \in \mathcal{E}_\alpha$. Therefore the full degree-$d$ moment matrix decomposes as the exact Hermitian PSD direct sum of rank-$1$ blocks
+\begin{equation}\label{eq:thm4-psd}
+\widetilde{M} = \bigoplus_\alpha \overline{u^{(\alpha)}}\bigl(u^{(\alpha)}\bigr)^\top = \bigoplus_\alpha v^{(\alpha)}\bigl(v^{(\alpha)}\bigr)^\dagger \succeq 0,
+\end{equation}
+and $\pE[A^\dagger B]$ depends exclusively on the canonical element $A^\dagger B$.
+
+\emph{Step 6 (Invariance under all admissible gate and boundary multipliers).}
+Every two-sided gate relation $G_1 = \sigma G_2$ ($\sigma \in \{\pm 1\}$) defines a central element $R := \sigma G_1^\dagger G_2 \in C_X \cup C_Z$ with $\Phi(R) = +I$, $|A(R)| \le 1$, and $\chi(R) = +1$. For any multipliers $L, K$ with $\deg(L G_i K) \le 2d$, centrality gives $L G_2 K = \sigma (L G_1 K) R$; if $L G_1 K$ is witnessed by $|A(J_1)| \le s_{\min}$, then $L G_2 K$ has $|A(J_1 \triangle \{R\})| \le s_{\min} + 1 \le 2s_{\min}$ and weight $\le 2d$, so Step~4 forces $|A(J_1 \triangle \{R\})| \le s_{\min}$ and Step~3 gives $\pE[L(G_1 - \sigma G_2)K] = 0$. Finally, for every left-ideal boundary stabilizer $S \in \{Z_q^{(0)}, w_m\}$ ($|A(S)| \le 1, \chi(S) = +1$) and any left multiplier $P$ with $\deg(P) + 1 \le 2d$: if $P$ commutes with $S$, then Step~4 and Step~3 yield $\pE[PS] = \pE[P]$; if $P$ anticommutes with $S$, then neither $P$ nor $PS$ commutes with $S$ and hence neither lies in $C_X \times C_{Z,\mathrm{loc}}$, so $\pE[P] = \pE[PS] = 0$.
+\end{proof}
+
+Check~04 of \texttt{verify.py} certifies the exact Cheeger constants of $K_{3,3}$ ($5/3$), Petersen $P_{10}$ ($1$), and Heawood $H_{14}$ ($1$), all $31$ masks of Step~2, and selected-basis non-commutative moment matrices on $P_{10}$ elementary $d = 1$ ($83$ ops, $12/52$ multiplicative kernel checks plus $40/40$ admissible quadratic scalar equalities, $166\times 166$ $LDL^\top$ rank~$88$), $P_{10}$ condensed $d = 2$ ($699$ ops, $22/22$ in kernel, $140\times 140$ rank~$70$), and $H_{14}$ condensed $d = 3$ ($79$-op $Z$-block, $30/30$ in kernel, rank~$47$).
+
+\subsection{Theorem~\ref{thm:heisenberg-nonclifford}: Non-Clifford Toffoli-Tseitin Lower Bound and Extensive Stabilizer Extent in Architecture~I}
+
+To rule out the hypothesis that Architecture~I fails only on stabilizer circuits, we construct the genuinely non-Clifford Toffoli-Tseitin circuit $C_{\mathrm{NL\text{-}Tseitin}}(G, b)$ on $n_{\mathrm{NL}} = 3|E| + m + 1$ qubits (replacing each edge qubit $e$ with a triple $(e_A, e_B, e_C)$):
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Stage 1:} Apply $H^{\otimes 3|E|}$ to all edge triples.
+\item \emph{Stage 2:} For each $v \in V$ and each incident edge $e \ni v$, apply the $2$-qubit Clifford $C_{e, v} := \CNOT_{e_A \to v}$ followed immediately by the $3$-qubit non-Clifford gate $F_{e, v} := \Toff_{e_B, e_C \to v}$; then apply $X_v^{b_v}$.
+\item \emph{Stage 3:} Apply $\CNOT_{v \to q_{\mathrm{out}}}$ for all $v \in V$, and read out $Z_{\mathrm{out}}$.
+\end{itemize}
+Because each edge contributes the nonlinear quadratic bit $q_e(x_e) := x_{e, A} \oplus (x_{e, B} \wedge x_{e, C})$ twice (once to each endpoint), $\sum_v (b_v \oplus \sum_{e \ni v} q_e) = \sum_v b_v = 1 \pmod 2$, so $\beta(C_{\mathrm{NL\text{-}Tseitin}}) = -1$. Note transparently that although $C_{\mathrm{NL\text{-}Tseitin}}$ generates exponentially large stabilizer extent, a white-box classical algorithm discovering the local $3$-qubit edge disentangler $W_e := \Toff_{e_B, e_C \to e_A}$ reduces $C_{\mathrm{NL\text{-}Tseitin}}$ back to $\Pcls$.
+
+\begin{theorem}[Heisenberg-wire ncSoS lower bound on non-Clifford Toffoli-Tseitin and extensive stabilizer extent]\label{thm:heisenberg-nonclifford}
+Let $G = (V, E)$ be a finite connected simple $3$-regular graph on $m \ge 4$ vertices with Cheeger constant $h(G) > 0$, let $b \in \F_2^m$ have odd parity, and set $a := \min(h(G), 1)(\lfloor m/4 \rfloor + 1)$.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Extensive intermediate stabilizer extent.} Let $\ket{\psi_{\mathrm{mid}}}$ be the post-Stage-$2$ state of $C_{\mathrm{NL\text{-}Tseitin}}(G, b)$ and let $M \subseteq E$ be any edge matching of $G$ (greedy matching gives $|M| \ge \lceil |E|/5 \rceil \ge m/4$). Then the stabilizer extent $\xi(\psi_{\mathrm{mid}})$ obeys
+\begin{equation}\label{eq:extent-two-sided-3reg}
+\left(\frac{16}{9}\right)^{|M|} \le \xi(\psi_{\mathrm{mid}}) \le 2^m,
+\end{equation}
+yielding $\xi(\psi_{\mathrm{mid}}) = 2^{\Theta(n_{\mathrm{NL}})}$ across $3$-regular graph families.
+\item \emph{Heisenberg-wire degree lower bound.} For every integer degree $d \ge 1$ obeying the exact feasible-degree cutoff
+\begin{equation}\label{eq:thm5-cutoff}
+8(4d + 4) < a \iff d \le \lceil a/32 \rceil - 2,
+\end{equation}
+Architecture~I admits a normalized degree-$d$ PSD pseudo-expectation satisfying every elementary gate relation, every layer-$0$ input left-ideal constraint, and the false acceptance constraint $\pE_{\mathrm{NL}}[P(Z_{\mathrm{out}}^{(L)} - I)] = 0$. Consequently, any refutation degree $r \ge 1$ obeys the uniform contrapositive $64r \ge a$ (with growing feasible degree $d \to \infty$ whenever $h(G)n_{\mathrm{NL}} \to \infty$, yielding $r = \Omega(h(G)n_{\mathrm{NL}})$ on $3$-regular expanders).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of~(1).} We prove the general $k$-regular version $(16/9)^{|M|} \le \xi(\psi_{\mathrm{mid}}) \le 2^m$ with $|M| \ge \lceil |E|/(2k-1) \rceil$ (specializing to $2k - 1 = 5$ at $k = 3$ and reused in Theorem~\ref{thm:exact-clock-nonclifford}).
+For the lower bound, projectively measure all non-matching edge registers $e \in E \setminus M$ in the single-qubit computational basis via the orthogonal stabilizer-preserving rank-$1$-per-qubit projectors $\Pi_r := \ket{r}\bra{r}_{E \setminus M} \otimes I_{\mathrm{remaining}}$ ($r \in \{0, 1\}^{3|E \setminus M|}$, $\sum_r \Pi_r = I$). First establish single-qubit computational-basis average-extent monotonicity: for any optimal stabilizer decomposition $\ket{\psi} = \sum_j c_j \ket{\phi_j}$ ($\sum_j |c_j| = \sqrt{\xi(\psi)}$), set $q_{jr} := \|\Pi_r\ket{\phi_j}\|_2$ and $p_r := \|\Pi_r\ket{\psi}\|_2^2$. Because $\Pi_r$ is a tensor product of single-qubit $Z$-basis projectors, every nonzero normalized branch $\Pi_r\ket{\phi_j}/q_{jr}$ is again a stabilizer state, so $\sqrt{p_r \xi(\psi_r)} \le \sum_j |c_j| q_{jr}$ where $\ket{\psi_r} := p_r^{-1/2}\Pi_r\ket{\psi}$. Squaring, summing over $r$, and applying Cauchy--Schwarz with $\sum_r q_{jr}^2 = 1$ gives
+\begin{equation}\label{eq:extent-monotone}
+\sum_r p_r \xi(\psi_r) \le \sum_{j, \ell} |c_j||c_\ell| \sum_r q_{jr} q_{\ell r}
+\le \sum_{j, \ell} |c_j||c_\ell| \sqrt{\sum_r q_{jr}^2}\sqrt{\sum_r q_{\ell r}^2}
+= \Bigl(\sum_j |c_j|\Bigr)^2 = \xi(\psi).
+\end{equation}
+Conditioned on any outcome $r$, each measured edge $e \notin M$ fixes a classical bit $q_e(r)$ shifting vertex charges $b_v \mapsto b'_v(r)$. Because $M$ is a matching, the remaining state factors across disjoint $5$-qubit components $\{e_A, e_B, e_C, u, v\}$ ($e = \{u, v\} \in M$) and unmatched vertices. Within each $5$-qubit component, applying the Clifford sequence $X_u^{b'_u} X_v^{b'_v}$, $\CNOT_{u \to v}$ (disentangling $v \to \ket{0}$), $\CNOT_{e_A \to u}$ (disentangling $e_A \to \ket{+}$), and $H_u$ maps the component identically to $\ket{\CCZ}_{e_B, e_C, u} \otimes \ket{+}_{e_A} \otimes \ket{0}_v$. By Clifford invariance of $\xi$ and Bravyi et al.~\cite[Proposition~1 and Eq.~(31)]{bbccgh19} (multiplicativity of stabilizer extent over $\le 3$-qubit magic factors with $\xi(\ket{\CCZ}) = 16/9$), every branch satisfies $\xi(\psi_r) = (16/9)^{|M|}$, whence~\eqref{eq:extent-monotone} yields $\xi(\psi_{\mathrm{mid}}) \ge (16/9)^{|M|}$.
+
+For the upper bound, apply the local Clifford $H_V^{\otimes m}$ to the vertex register:
+\begin{equation}\label{eq:extent-ub}
+(I_E \otimes H_V^{\otimes m} \otimes I_{\mathrm{out}})\ket{\psi_{\mathrm{mid}}}
+= 2^{-m/2} \sum_{y \in \F_2^m} (-1)^{y \cdot b} \ket{\sigma_y}_E \ket{y}_V \ket{0_{\mathrm{out}}},
+\end{equation}
+where $\ket{\sigma_y}_E := \bigotimes_{e : (B^\top y)_e = 0} \ket{+++}_e \otimes \bigotimes_{e : (B^\top y)_e = 1} (Z_{e_A} \otimes \CZ_{e_B, e_C})\ket{+++}_e$ ($B \in \F_2^{m \times |E|}$ is the vertex-edge incidence matrix). Every $\ket{\sigma_y}_E$ is a normalized graph/stabilizer state (degree-$\le 2$ phase polynomial), so~\eqref{eq:extent-ub} is a $2^m$-term stabilizer decomposition with $\ell_1$-norm $2^m \cdot 2^{-m/2} = 2^{m/2}$, proving $\xi(\psi_{\mathrm{mid}}) \le (2^{m/2})^2 = 2^m$.
+
+\medskip
+\noindent\emph{Proof of~(2).} Set $W_e := \Toff_{e_B, e_C \to e_A}$, $W := \bigotimes_{e \in E} W_e$, and $\widetilde{W} := \bigotimes_{e \in E} (H^{\otimes 3} W_e H^{\otimes 3})$. Define a time-indexed family of self-adjoint local involutory unitaries $V^{(t)}$ across every elementary layer $t$ of $C_{\mathrm{NL\text{-}Tseitin}}(G, b)$: $V^{(0)} := \widetilde{W}$; $V^{(1)} := W$; at each Stage-$2$ edge-vertex pair $(e, v)$ applying $C_{e,v}$ then $F_{e,v}$, set $V^{(t_{\mathrm{pre}})} := W$, $V^{(t_{\mathrm{mid}})} := W_{\mathrm{mid}}(e, v) := (C_{e,v} W_e C_{e,v}) \otimes \bigotimes_{e' \neq e} W_{e'} = F_{e,v} W$, and $V^{(t_{\mathrm{post}})} := W$; and $V^{(t)} := W$ through $X_v^{b_v}$ and Stage~$3$. Direct $16\times 16$ computation verifies exact elementary intertwining at every layer $t$:
+\begin{equation}\label{eq:thm5-intertwine}
+V^{(t)} U_t V^{(t-1)} = U_t^{\mathrm{cl}} \otimes U_t^{\mathrm{idle}},
+\end{equation}
+where $U_t^{\mathrm{cl}}$ is $C_{\mathrm{Tseitin}}(G, b)$ on $(\{e_A\}, V, q_{\mathrm{out}})$ padded with identity gates at every $F_{e,v}$ slot, and $U_t^{\mathrm{idle}}$ applies $H^{\otimes 2|E|}$ at layer~$1$ and identity thereafter on the $2|E|$ auxiliary qubits $\{(e_B, e_C)\}$.
+
+Define the linear $*$-homomorphism $\mathcal{T} : \mathcal{A}_{\mathrm{NL}} \to \mathcal{A}_{\mathrm{Clifford}} \otimes \mathcal{A}_{\mathrm{idle}}$ on single-qubit wire generators by $\mathcal{T}(P_q^{(t)}) := (V^{(t)} P_q V^{(t)})^{(t)}$ and extend multiplicatively. Because each $V^{(t)}$ acts on disjoint blocks of size $\le 4$ (size $\le 3$ except on $\{e_A, e_B, e_C, v\}$ at $t_{\mathrm{mid}}$), $\deg \mathcal{T}(P) \le 4\deg(P)$ for every wire polynomial $P$. Let $D := 4d + 4$; whenever~\eqref{eq:thm5-cutoff} holds, $8D < a$, so Theorem~\ref{thm:heisenberg-clifford} supplies a degree-$D$ pseudo-expectation $\pE_{\mathrm{Clifford}}^{(D)}$. Define
+\[
+\pE_{\mathrm{NL}}[P] := \bigl(\pE_{\mathrm{Clifford}}^{(D)} \otimes \E_{\mathrm{idle}}\bigr)\bigl[\mathcal{T}(P)\bigr],
+\]
+where $\E_{\mathrm{idle}}$ is the genuine quantum state expectation on the auxiliary qubits.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Normalization and PSD:} $\pE_{\mathrm{NL}}[I] = 1$, and for every $\deg(Q) \le d$, $\deg \mathcal{T}(Q) \le 4d < D$, so $\pE_{\mathrm{NL}}[Q^\dagger Q] = (\pE_{\mathrm{Clifford}}^{(D)} \otimes \E_{\mathrm{idle}})[\mathcal{T}(Q)^\dagger \mathcal{T}(Q)] \ge 0$ because the Kronecker product $\widetilde{M}_{\mathrm{Clifford}}^{(D)} \otimes M_{\mathrm{idle}} \succeq 0$ of two PSD Gram matrices is PSD.
+\item \emph{Elementary gate-relation transfer:} For any single-qubit wire $P_q^{(t)}$, writing $V^{(t)} P_q V^{(t)} = \sum_a c_a Q_a$ with each Pauli $Q_a = \prod_{j=1}^k S_j$ of weight $k \le 4$,~\eqref{eq:thm5-intertwine} gives
+\[
+\mathcal{T}\bigl(P_q^{(t)} - (U_t^\dagger P_q U_t)^{(t-1)}\bigr) = \sum_a c_a \Bigl(\prod_{j=1}^k A_{a,j} - \prod_{j=1}^k B_{a,j}\Bigr),
+\]
+where each $A_{a,j} = S_j^{(t)}$ has weight $1$ and $B_{a,j} = ((U_t^{\mathrm{cl}}\otimes U_t^{\mathrm{idle}})^\dagger S_j (U_t^{\mathrm{cl}}\otimes U_t^{\mathrm{idle}}))^{(t-1)}$ has weight $\le 2$. Telescoping $\prod_{j=1}^k A_j - \prod_{j=1}^k B_j = \sum_{r=1}^k A_1 \cdots A_{r-1}(A_r - B_r)B_{r+1}\cdots B_k$ expresses the difference in the elementary Clifford+idle gate ideal with unreduced degree $\le (r - 1) + 2 + 2(k - r) \le 2k \le 8$. For any degree-$d$ multipliers $L, K$ ($\deg(L) + \deg(K) \le 2d - 1$), $\mathcal{T}(L)$ and $\mathcal{T}(K)$ bring total unreduced degree to at most $4(2d - 1) + 8 = 8d + 4 < 2D = 8d + 8$, vanishing by Theorem~\ref{thm:heisenberg-clifford} Step~6.
+\item \emph{Input and false-output left-ideal transfer:} Direct $8\times 8$ verification under $\widetilde{W}_e = H^{\otimes 3} W_e H^{\otimes 3}$ gives
+\begin{align*}
+\mathcal{T}(Z_{e,A}^{(0)} - I) &= Z_{e,A}^{(0)} - I, \\
+\mathcal{T}(Z_{e,B}^{(0)} - I) &= (Z_{e,B}^{(0)} - I) + \tfrac{1}{2} Z_{e,B}^{(0)}(I - X_{e,C}^{(0)})(Z_{e,A}^{(0)} - I), \\
+\mathcal{T}(Z_{e,C}^{(0)} - I) &= (Z_{e,C}^{(0)} - I) + \tfrac{1}{2} Z_{e,C}^{(0)}(I - X_{e,B}^{(0)})(Z_{e,A}^{(0)} - I),
+\end{align*}
+and $\mathcal{T}(Z_q^{(0)} - I) = Z_q^{(0)} - I$ for $q \in V \cup \{q_{\mathrm{out}}\}$, all lying in the degree-$\le 3$ input left ideal, so multiplying on the left by $\mathcal{T}(P)$ ($\deg(P) \le 2d - 1$) stays within degree $4(2d-1) + 3 = 8d - 1 < 2D$. Finally, $V^{(L)} = W$ commutes with $Z_{\mathrm{out}}$, so $\mathcal{T}(Z_{\mathrm{out}}^{(L)} - I) = Z_{\mathrm{out}}^{(L)} - I$ vanishes in the left ideal.
+\end{itemize}
+For the uniform contrapositive, if $r \ge 1$ is any refutation degree, then $d := r$ cannot satisfy $8(4r + 4) < a$, so $a \le 32r + 32 \le 64r$.
+\end{proof}
+
+Check~05 of \texttt{verify.py} certifies all $8\times 8$ and $16\times 16$ intertwining and left-ideal identities, the $64$-entry dyadic conjugation table of $W_e$, single-edge magic $2^{-M_2} = 11/32$, $8/8$ post-measurement computational-basis branches on $8$-qubit Toffoli-Tseitin reducing via local Cliffords to $\ket{\CCZ}\ket{+}\ket{0}$, and an explicit $43$-operator dyadic rational PSD moment matrix ($86\times 86$ $LDL^\top$ rank~$66$) on Petersen $P_{10}$ with both the non-Clifford Toffoli $X$-input relation and Vertex-$0$ $Z$-relation in $\kerop(\widetilde{M}_{\mathrm{NL}})$.
+
+\section{Zero-Premise All-\texorpdfstring{$n$}{n} Domain-Wall FK Lower Bound and Clock-Encoding Separation}
+
+We now prove our flagship zero-premise lower bound against Architecture~II (Standard $5$-Local Domain-Wall Feynman--Kitaev ncSoS) on the \emph{exact same} Mirror-GHZ circuit family that collapses at constant work-degree $d = 2$ in Architecture~III (Theorem~\ref{thm:fk-ground-mirror}). No expander graphs, no complexity assumptions, and no external stabilizer-extent theorems are needed.
+
+\begin{theorem}[Zero-premise all-$n$ Domain-Wall FK lower bound]\label{thm:domain-wall-fk}
+For every integer $n \ge 7$ (both odd and even), set $d := \lfloor(n - 1)/2\rfloor \ge 3$ (so $2d \ge 6 > 5$, covering every $5$-local Kitaev propagation term, and $2d \le n - 1 < n$). Consider either of the following sharp-promise rejecting ($\beta = -1$) Mirror-GHZ circuit families $C_n$ on $\Theta(n)$ total physical qubits:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Pure-rational $Z$-buffer family} ($n_{\mathrm{work}} = n + 1$ with ancilla $q_{\mathrm{anc}} = n$): encoder $E_n = [H_0 \otimes H_n, \CNOT_{0\to 1}, \dots, \CNOT_{0\to n-1}]$ ($n$ gates), odd phase buffer $B_n = [Z_0, Z_1, \dots, Z_{2d-2}]$ ($2d - 1$ gates), decoder $D_n = E_n^\dagger$ ($n$ gates), total length $L = 2n + 2d - 1$ ($N_{\mathrm{phys}} = n_{\mathrm{work}} + L = \Theta(n)$), cut $L_{\mathrm{mid}} := n + d - 1$; or
+\item \emph{Magic-state $T$-buffer family} ($n_{\mathrm{work}} = n$ data qubits, no ancillas): encoder $E_n$ applying $H_0$ followed by $\CNOT_{0\to 1}, \dots, \CNOT_{0\to n-1}$ ($n$ gates), buffer $B_n$ of $M_T := 8\lceil(2d - 5)/8\rceil + 4 = 4(2k + 1) \ge 2d - 1$ single-qubit $T$-gates cycling over qubits $0, \dots, n - 1$ (so $\zeta_8^{M_T} = -1$ and $M_T = O(n)$), decoder $D_n = E_n^\dagger$, total length $L = 2n + M_T$ ($N_{\mathrm{phys}} = n + L = \Theta(n)$), cut $L_{\mathrm{mid}} := n + M_T/2$.
+\end{itemize}
+Then:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item The standard $5$-local domain-wall Hamiltonian $H_{C_n}^{\mathrm{DW}}$ in~\eqref{eq:dw-fk-ham} has exact rejecting-instance ground energy
+\[
+\lambda_{\min}\bigl(H_{C_n}^{\mathrm{DW}}\bigr) = 1 - \cos\!\left(\frac{\pi}{2(L + 1)}\right) = \Theta(L^{-2}) > 0.
+\]
+\item At degree $d = \lfloor(n - 1)/2\rfloor = \Omega(n)$, there exists an exact normalized, factorization-independent, Hermitian PSD pseudo-expectation $\pE : \mathcal{P}_{\le 2d}(N_{\mathrm{phys}}) \to \C$ obeying $\pE[H_{C_n}^{\mathrm{DW}}] = 0$ identically (vanishing on $H_{\mathrm{in}}$, $H_{\mathrm{out}}$, $H_{\mathrm{clock}}$, and every single $5$-local propagation term $H_{\mathrm{prop}, t}$, $1 \le t \le L$).
+\end{enumerate}
+Consequently, Architecture~II requires degree $d > \lfloor(n - 1)/2\rfloor = \Omega(n)$ to certify $\lambda_{\min}(H_{C_n}^{\mathrm{DW}}) > 0$.
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of~(1) (Legal/illegal clock-sector decomposition).}
+Let $\mathcal{L}_{\mathrm{clk}} := \operatorname{span}\{\ket{c_t} = \ket{1^t 0^{L-t}} : 0 \le t \le L\}$ be the legal domain-wall clock subspace. Every term of $H_{\mathrm{in}}$, $H_{\mathrm{out}}$, $H_{\mathrm{clock}}$, and $H_{\mathrm{prop}, t}$ preserves $\mathcal{L}_{\mathrm{clk}}$ (since the guard projectors $P_{\mathrm{clk}, t}$ vanish outside legal flips $\ket{c_{t-1}} \leftrightarrow \ket{c_t}$) and by Hermiticity preserves $\mathcal{L}_{\mathrm{clk}}^\perp$. Every illegal clock string $x \notin \{1^t 0^{L-t}\}$ contains at least one adjacent \texttt{01} substring, so $H_{\mathrm{clock}}|_{\mathcal{L}_{\mathrm{clk}}^\perp} \succeq I$; since $H_{\mathrm{in}}, H_{\mathrm{out}}, H_{\mathrm{prop}} \succeq 0$, we have $H_{C_n}^{\mathrm{DW}}|_{\mathcal{L}_{\mathrm{clk}}^\perp} \succeq I$. On $\mathcal{L}_{\mathrm{clk}}$, $H_{C_n}^{\mathrm{DW}}|_{\mathcal{L}_{\mathrm{clk}}}$ is unitarily identical to the exact-clock FK Hamiltonian of Theorem~\ref{thm:fk-ground-mirror}(1), whose ground energy is $1 - \cos(\frac{\pi}{2(L+1)}) < 1$ for all $L \ge 1$. Thus $\lambda_{\min}(H_{C_n}^{\mathrm{DW}}) = 1 - \cos(\frac{\pi}{2(L+1)})$.
+
+\medskip
+\noindent\emph{Proof of~(2) (Two-Branch Gram-Sum gluing).}
+Let $\ket{\phi_t} := U_t \cdots U_1 \ket{0^{n_{\mathrm{work}}}}$ be the forward circuit trajectory (satisfying $H_{\mathrm{in}}\ket{\phi_0} = 0$) and $\ket{\chi_t} := U_{t+1}^\dagger \cdots U_L^\dagger \ket{0^{n_{\mathrm{work}}}}$ be the backward trajectory starting from the false accepting output $\ket{0^{n_{\mathrm{work}}}}$ at $t = L$ (satisfying $H_{\mathrm{out}}\ket{\chi_L} = 0$). Form the two history states
+\[
+\ket{\Psi_F} := \frac{1}{\sqrt{L + 1}}\sum_{t=0}^L \ket{\phi_t}\ket{c_t}, \qquad
+\ket{\Psi_B} := \frac{1}{\sqrt{L + 1}}\sum_{t=0}^L \ket{\chi_t}\ket{c_t},
+\]
+and the complementary clock-Hamming-weight orthogonal projectors
+\[
+\Pi_{\le} := I_{\mathrm{work}} \otimes \sum_{|r| \le L_{\mathrm{mid}}} \ket{r}\bra{r}, \qquad
+\Pi_{>} := I_{\mathrm{work}} \otimes \sum_{|r| > L_{\mathrm{mid}}} \ket{r}\bra{r}
+\qquad (\Pi_{\le} + \Pi_{>} = I).
+\]
+For all degree-$\le d$ polynomials $A, B \in \mathcal{P}_{\le d}(N_{\mathrm{phys}})$, define the Two-Branch Gram-Sum sesquilinear form
+\begin{equation}\label{eq:two-branch-gram}
+G(A, B) := \bra{\Psi_F} A^\dagger \Pi_{\le} B \ket{\Psi_F} + \bra{\Psi_B} A^\dagger \Pi_{>} B \ket{\Psi_B}.
+\end{equation}
+Manifestly $G(A, A) = \|\Pi_{\le} A \ket{\Psi_F}\|_2^2 + \|\Pi_{>} A \ket{\Psi_B}\|_2^2 \ge 0$ (exact Hermitian PSD!).
+
+\emph{Factorization independence.} Let $A = A_w \otimes A_c$ and $B = B_w \otimes B_c$ be Hermitian Pauli words of total weight $\le d$, with clock $X$-flip masks $a, b \in \F_2^L$ ($|a| \le \wt(A_c)$, $|b| \le \wt(B_c)$) and product $A^\dagger B = \gamma (P_w \otimes P_c)$. Expanding $G(A, B)$ over clock-time pairs $(t, u) \in \{0, \dots, L\}^2$:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item A pair $(t, u)$ contributes only if $A_c \ket{c_t}$ and $B_c \ket{c_u}$ land on the same computational clock basis string $\ket{r}$, i.e.\ $c_t \oplus a = c_u \oplus b =: r$.
+\item Because $c_t = 1^t 0^{L-t}$ and $c_u = 1^u 0^{L-u}$ differ in exactly $|t - u|$ positions,
+\[
+|t - u| = |c_t \oplus c_u| = |a \oplus b| \le |a| + |b|.
+\]
+\item Therefore the work Pauli $P_w$ has weight
+\begin{equation}\label{eq:dw-wt-bound}
+\wt(P_w) \le \wt(A_w) + \wt(B_w) \le (d - |a|) + (d - |b|) = 2d - |a| - |b| \le 2d - |t - u| \le 2d < n.
+\end{equation}
+\item Because $\ket{r}\bra{r}$ is diagonal in the computational basis and $B_c \ket{c_u}$ is supported on the single basis state $\ket{r}$, the clock factor $\bra{c_t} A_c^\dagger \ket{r}\bra{r} B_c \ket{c_u} = \bra{c_t} A_c^\dagger B_c \ket{c_u}$ depends only on the product $A_c^\dagger B_c$.
+\item Consequently, two degree-$\le d$ factorizations $A^\dagger B = (A')^\dagger B'$ can differ on a pair $(t, u)$ \emph{only} if one lands in $\Pi_{\le}$ ($|r| \le L_{\mathrm{mid}}$) and the other lands in $\Pi_{>}$ ($|r'| \ge L_{\mathrm{mid}} + 1$). Since $|t - |r|| = ||c_t| - |c_t \oplus a|| \le |a| \le d$ and $|t - |r'|| \le |a'| \le d$ (and identically for $u$), we must have
+\[
+|r| \le L_{\mathrm{mid}} \implies t, u \le L_{\mathrm{mid}} + d, \qquad
+|r'| \ge L_{\mathrm{mid}} + 1 \implies t, u \ge L_{\mathrm{mid}} + 1 - d,
+\]
+forcing \emph{both} $t$ and $u$ into the overlap window $[L_{\mathrm{mid}} + 1 - d, L_{\mathrm{mid}} + d] \subseteq [n, L - n]$.
+\item Throughout the buffer window $[n, L - n]$, the forward and backward states take the exact form $\ket{\phi_t} = \frac{\ket{0^n} + \eta_t\ket{1^n}}{\sqrt{2}} (\otimes \ket{+}_{\mathrm{anc}})$ and $\ket{\chi_t} = \frac{\ket{0^n} - \eta_t\ket{1^n}}{\sqrt{2}} (\otimes \ket{+}_{\mathrm{anc}})$ with $|\eta_t| = 1$ ($\eta_t = (-1)^{t-n}$ for $Z$-buffer; $\eta_t = \zeta_8^{t-n}$ for $T$-buffer). Since $\wt(P_w) < n$ by~\eqref{eq:dw-wt-bound}, $P_w$ flips at most $n - 1$ data qubits, so $\bra{0^n} P_{w,\mathrm{data}} \ket{1^n} = \bra{1^n} P_{w,\mathrm{data}} \ket{0^n} = 0$, while the sign reversal $-\eta_t$ vs.\ $+\eta_t$ cancels in $\overline{(-\eta_t)}(-\eta_u) = \overline{\eta_t}\eta_u$, giving
+\[
+\bra{\phi_t} P_w \ket{\phi_u} = \bra{\chi_t} P_w \ket{\chi_u}
+\qquad \forall\, t, u \in [L_{\mathrm{mid}} + 1 - d, L_{\mathrm{mid}} + d].
+\]
+\end{itemize}
+Hence every $(t, u)$-summand is identical across all degree-$\le d$ factorizations, proving $G(A, B) = G(A', B')$. Defining $\pE[P] := G(A, B)$ for any factorization $P = A^\dagger B$ ($\wt(A), \wt(B) \le d$) and extending linearly yields a well-defined PSD pseudo-expectation obeying $\pE[F^\dagger H] = G(F, H)$ for all $F, H \in \mathcal{P}_{\le d}(N_{\mathrm{phys}})$.
+
+\emph{Normalization and exact zero energy.} First, $\pE[I] = G(I, I) = \frac{L_{\mathrm{mid}} + 1}{L + 1} + \frac{L - L_{\mathrm{mid}}}{L + 1} = 1$. Next, $H_{\mathrm{in}}$ (clock projector $\ket{0}\bra{0}_{c_1}$, $t = 0 \le L_{\mathrm{mid}}$, zero clock flips) vanishes on $\Pi_{\le}\ket{\Psi_F}$ since $\ket{\phi_0} = \ket{0^{n_{\mathrm{work}}}}$ and on $\Pi_{>}\ket{\Psi_B}$ since $0 \le L_{\mathrm{mid}}$; dually $H_{\mathrm{out}}$ ($\ket{1}\bra{1}_{c_L}$, $t = L > L_{\mathrm{mid}}$) vanishes on both branches since $\ket{\chi_L} = \ket{0^{n_{\mathrm{work}}}}$; and $H_{\mathrm{clock}}$ vanishes on every legal domain-wall string $\ket{c_t}$. Finally, for every $1 \le t \le L$, factor the at-most-$5$-local propagation term as $H_{\mathrm{prop}, t} = P_{\mathrm{clk}, t}^\dagger H_{\mathrm{prop}, t}^{\mathrm{rem}}$ where $\wt(P_{\mathrm{clk}, t}) \le 2 \le d$ (zero clock flips) and $\wt(H_{\mathrm{prop}, t}^{\mathrm{rem}}) \le 2 + 1 = 3 \le d$. By factorization independence, $\pE[H_{\mathrm{prop}, t}] = G(P_{\mathrm{clk}, t}, H_{\mathrm{prop}, t}^{\mathrm{rem}})$. Because $P_{\mathrm{clk}, t}$ has zero clock flips and projects onto $\{\ket{c_{t-1}}, \ket{c_t}\}$:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item if $t \le L_{\mathrm{mid}}$, both $t - 1, t \le L_{\mathrm{mid}}$, giving $\bra{\Psi_F} H_{\mathrm{prop}, t} \ket{\Psi_F} = 0$;
+\item if $t \ge L_{\mathrm{mid}} + 2$, both $t - 1, t > L_{\mathrm{mid}}$, giving $\bra{\Psi_B} H_{\mathrm{prop}, t} \ket{\Psi_B} = 0$;
+\item at the seam gate $t = L_{\mathrm{mid}} + 1$, $\Pi_{\le}$ selects $\ket{c_{t-1}}\bra{c_{t-1}}$ on the left, giving $\frac{1}{2(L+1)}(\braket{\phi_{t-1}}{\phi_{t-1}} - \bra{\phi_{t-1}} U_t^\dagger \ket{\phi_t}) = 0$, while $\Pi_{>}$ selects $\ket{c_t}\bra{c_t}$ on the left, giving $\frac{1}{2(L+1)}(\braket{\chi_t}{\chi_t} - \bra{\chi_t} U_t \ket{\chi_{t-1}}) = 0$.
+\end{itemize}
+Hence $\pE[H_{C_n}^{\mathrm{DW}}] = 0$ identically for every $n \ge 7$.
+\end{proof}
+
+\begin{corollary}[Pure clock-encoding separation]\label{cor:clock-sep}
+On the identical Mirror-GHZ circuit family $C_n$ ($n \ge 7$), Exact-Clock FK ncSoS (\textup{Model II-A}) certifies a strictly positive $\Theta(L^{-2})$ ground-energy lower bound at constant work-degree $d = 2$ (Theorem~\ref{thm:fk-ground-mirror}), whereas Standard $5$-Local Domain-Wall FK ncSoS assigns exact pseudo-energy $0$ up to linear degree $d = \lfloor(n - 1)/2\rfloor = \Omega(n)$ (Theorem~\ref{thm:domain-wall-fk}).
+\end{corollary}
+
+Check~06 of \texttt{verify.py} certifies Theorem~\ref{thm:domain-wall-fk} with full $5$-local propagation coverage ($0$ omitted) and genuine overlapping-support factorization cross-checks at $d = 3$ on odd $n = 7$ ($27$ qubits, $19/19$ pure-$\Q$ $H_{\mathrm{prop}, t} = 0$, $72\times 72$ seam-straddling $LDL^\top$ PSD rank~$62$, $10{,}560$ seam coefficients checked), non-Clifford odd $n = 7$ with $12$ $T$-gates ($33$ qubits, $26/26$ exact $\Q(\zeta_8)$ $H_{\mathrm{prop}, t} = 0$, $3{,}270$ seam coefficients), and even $n = 8$ ($30$ qubits, $21/21$ pure-$\Q$ $H_{\mathrm{prop}, t} = 0$, $17{,}544$ seam coefficients), alongside partial-locality controls at $d = 1$ ($n = 3$, full $34$-op $68\times 68$ PSD rank~$66$) and $d = 2$ ($n = 5$, $4$ $T$-gates, magic $2^{-M_2} = 3/4$).
+
+\section{Linear Work-Degree Lower Bounds Against Exact-Clock FK (\textup{Model II-A})}
+
+Theorems~\ref{thm:reversible-collapse}, \ref{thm:fk-ground-mirror}, and~\ref{thm:domain-wall-fk} leave one decisive question: does Exact-Clock FK ncSoS (\textup{Model II-A}), with its unbounded clock algebra $M_{L+1}(\C)$, collapse general Clifford or non-mirror sharp-promise circuits at $O(1)$ work-degree? We now prove that it does \emph{not}.
+
+\subsection{Theorem~\ref{thm:exact-clock-clifford}: Pure-Clifford Non-Mirror Tseitin Lower Bound in \textup{Model II-A}}
+
+For any finite connected simple (loopless, undirected) $k$-regular graph $G = (V, E)$ ($k \ge 3$, $m = |V| \ge 4$, $|E| = \frac{k}{2}m$) and odd charge $b \in \F_2^m$, define the standard-$\ket{0^{n_{\mathrm{Cl}}}}$-input pure-rational $2$-qubit Clifford non-mirror Tseitin circuit $C_{\mathrm{Tseitin}}^{2\mathrm{stage}}(G, b)$ on $n_{\mathrm{Cl}} = |E| + m + 1 = (\frac{k}{2} + 1)m + 1$ qubits by folding the initial edge Hadamard $H^{\otimes E}$ directly into the $2$-qubit Stage-A gates:
+\begin{equation}\label{eq:xcnot-def}
+\XCNOT_{e \to v} := (H_e \otimes I_v)\CNOT_{e \to v}(H_e \otimes I_v) = \tfrac{1}{2}(I + X_e + X_v - X_e X_v).
+\end{equation}
+Specifically, fix an ordering $e_0, \dots, e_{k-1}$ of the $k$ edges incident to each $v \in V$ and set $j^* := \lfloor(k - 1)/2\rfloor$:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Stage A ($km$ gates):} For $v = 0, \dots, m - 1$ and $j = 0, \dots, k - 1$, apply $\XCNOT_{e_j \to v}$ if $j \neq j^*$ or $b_v = 0$, and apply the folded $2$-qubit pure-rational Clifford gate $X_v \XCNOT_{e_{j^*} \to v}$ if $j = j^*$ and $b_v = 1$.
+\item \emph{Stage B ($m$ gates):} For $v = 0, \dots, m - 1$, apply $\CNOT_{v \to q_{\mathrm{out}}}$, and read out $Z_{\mathrm{out}}$.
+\end{itemize}
+The circuit has total length $L = (k + 1)m$, exact sharp-promise rejection $\beta = -1$, and exact rejecting-instance FK ground energy $\lambda_{\min}(H_C) = 1 - \cos(\frac{\pi}{2(L+1)}) > (L+1)^{-2}$ by Theorem~\ref{thm:fk-ground-mirror}(1). For $s_{\min} := \lfloor m/4 \rfloor \ge 1$, define the mid-range edge-boundary minimum
+\begin{equation}\label{eq:mu-def}
+\mu(G, s_{\min}) := \min_{s_{\min} + 1 \le |S| \le \lfloor m/2 \rfloor} |\partial S| \ge h(G)(s_{\min} + 1).
+\end{equation}
+
+\begin{theorem}[Exact-Clock FK \textup{Model II-A} lower bound on pure-Clifford non-mirror Tseitin]\label{thm:exact-clock-clifford}
+Let $G = (V, E)$ be any finite connected simple (loopless, undirected) $k$-regular graph with $k \ge 3$ and $m = |V| \ge 4$, let $b \in \F_2^m$ have odd parity, and set $s_{\min} := \lfloor m/4 \rfloor$ and $r_{\max} := \lfloor k/2 \rfloor$.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item For every admissible work-degree $d \ge 1$ (with literal $2$-qubit propagation-penalty square coverage at $d \ge 2$) obeying
+\begin{equation}\label{eq:thm7-cond}
+2d + 2\lfloor k/2 \rfloor < \mu(G, \lfloor m/4 \rfloor),
+\end{equation}
+Exact-Clock FK ncSoS (\textup{Model II-A}) on $C_{\mathrm{Tseitin}}^{2\mathrm{stage}}(G, b)$ admits a normalized, factorization-independent, Hermitian PSD pseudo-expectation $\pE$ with exact zero energy $\pE[H_{\mathrm{in}} \otimes \ket{0}\bra{0}] = \pE[H_{\mathrm{out}} \otimes \ket{L}\bra{L}] = \pE[H_{\mathrm{prop}, t}] = 0$ for all $1 \le t \le L$.
+\item Consequently, for \emph{every} finite connected simple $k$-regular graph ($k \ge 3, m \ge 4$), any minimum refutation degree $d^*_{\mathrm{Cl}} \ge 1$ satisfies the exact finite additive lower bound
+\begin{equation}\label{eq:thm7-lb}
+d^*_{\mathrm{Cl}} \ge \left\lceil \frac{\mu(G, \lfloor m/4 \rfloor) - 2\lfloor k/2 \rfloor}{2} \right\rceil,
+\qquad (2 + 2\lfloor k/2 \rfloor)\, d^*_{\mathrm{Cl}} \ge \mu(G, \lfloor m/4 \rfloor) \ge h(G)(\lfloor m/4 \rfloor + 1)
+\end{equation}
+(specializing for cubic $k = 3$ graphs to $4 d^*_{\mathrm{Cl}} \ge \mu(G, \lfloor m/4 \rfloor) \ge h(G)(\lfloor m/4 \rfloor + 1)$). For every fixed-$k$ (uniformly bounded-degree) regular graph family ($m = \Theta(n_{\mathrm{Cl}})$), $d^*_{\mathrm{Cl}} = \Omega(h(G) n_{\mathrm{Cl}})$ (and $\Omega(n_{\mathrm{Cl}})$ on bounded-degree expanders).
+\end{enumerate}
+In particular, Cliffordness and exact unbounded clock access alone do \emph{not} suffice for $O(1)$ work-degree collapse in Exact-Clock FK ncSoS (even though $C_{\mathrm{Tseitin}}^{2\mathrm{stage}}(G, b) \in \Pcls$ via Gottesman--Knill).
+\end{theorem}
+
+\begin{proof}
+\emph{Step 0 (Weight-preserving single-qubit basis rotation).}
+Conjugating the work register by $H^{\otimes E}$ (a tensor product of single-qubit unitaries) preserves work-Pauli weight $\wt(P)$ identically, mapping input $\ket{0^{n_{\mathrm{Cl}}}}$ to $\ket{+^E}\ket{0^m}\ket{0_{\mathrm{out}}}$, Stage-A gates to $\CNOT_{e_j \to v}$ (and folded $X_v^{b_v}\CNOT_{e_{j^*}\to v}$ at $j = j^*$), and Stage-B gates unchanged.
+
+\emph{Step 1 ($X$-basis history vectors and boundary-residual decomposition).}
+For any charge vector $b' \in \F_2^m$, the time-$t$ state in the rotated basis is $\ket{\phi_t(b')} = 2^{-|E|/2} \sum_{x \in \F_2^E} \ket{x}_E \ket{M_t x \oplus c_t(b')}_{V,\mathrm{out}}$, where $M_t : \F_2^E \to \F_2^{m+1}$ records the cumulative edge-to-vertex/output CNOT incidences up to time $t$ and $c_t(b') \in \F_2^{m+1}$ is linear in $b'$. Writing any Hermitian Pauli as $P = i^{\phi(P)} X_E^{a_E} Z_E^{c_E} \otimes X_{V,\mathrm{out}}^a Z_{V,\mathrm{out}}^c$ ($\phi(P) := \operatorname{pop}(a_E \wedge c_E) + \operatorname{pop}(a \wedge c)$), applying $H^{\otimes n_{\mathrm{Cl}}}$ transforms $P\ket{\phi_t(b')}$ into the exact $X$-basis representation
+\begin{equation}\label{eq:x-basis-hist}
+H^{\otimes n_{\mathrm{Cl}}} P \ket{\phi_t(b')}
+= 2^{-(m+1)/2} \sum_{z \in \F_2^{m+1}} (-1)^{(z \oplus c) \cdot c_t(b')}\, \psi_z(t, P)\, \ket{e_z(t, P)}_E \ket{z}_{V,\mathrm{out}},
+\end{equation}
+where
+\begin{align*}
+e_z(t, P) &:= c_E \oplus M_t^\top (z \oplus c) \in \F_2^E, \\
+\psi_z(t, P) &:= i^{\phi(P)} (-1)^{c \cdot (M_t a_E) + c_E \cdot a_E + z \cdot (M_t a_E \oplus a)} \in \{\pm 1, \pm i\},
+\end{align*}
+and $(z \oplus c) \cdot c_t(b') = \sum_{v \in A_t(z \oplus c)} b'_v$ for a linear map $A_t : \F_2^{m+1} \to \F_2^V$. Crucially, because Stage~A processes one vertex at a time and folds $X_v^{b_v}$ at the midpoint index $j^* = \lfloor(k-1)/2\rfloor$, every time slice $t \in \{0, \dots, L\}$ and every $y \in \F_2^{m+1}$ obey the exact \emph{boundary-residual decomposition}
+\begin{equation}\label{eq:bdry-residual}
+M_t^\top y = \partial\bigl(A_t(y)\bigr) \oplus r_t(y), \qquad |r_t(y)| \le r_{\max} = \lfloor k/2 \rfloor,
+\end{equation}
+where $r_t(y)$ is supported on the incident edges of the \emph{at most one} mid-computation vertex active at time~$t$: prior to $j^*$ ($0 \le j < j^*$, $A_t$ omits $v$), at most $j^* \le \lfloor k/2 \rfloor$ edges of $v$ have fired; at and after $j^*$ ($j^* \le j \le k - 1$, $A_t$ includes $v$), at most $k - 1 - j^* = \lfloor k/2 \rfloor$ edges of $v$ remain unfired; and throughout Stage~B ($t \ge km$), $r_t(y) = 0$ identically!
+
+\emph{Step 2 (Local signed character $\chi$).}
+Because $2 s_{\min} \le \lfloor m/2 \rfloor < m$ for all $m \ge 4$, the two bands $|D| \le s_{\min}$ and $|V \setminus D| \le s_{\min}$ are disjoint. Define $\chi : \{D \subseteq V : \min(|D|, |V \setminus D|) \le s_{\min}\} \to \{+1, -1\}$ by
+\[
+\chi(D) :=
+\begin{cases}
+(-1)^{\sum_{v \in D} b_v} & \text{if } |D| \le s_{\min}, \\
+(-1)^{\sum_{v \in V \setminus D} b_v} & \text{if } |V \setminus D| \le s_{\min}.
+\end{cases}
+\]
+Note that $\chi(\emptyset) = \chi(V) = +1$ even though $\sum_{v \in V} b_v = 1 \pmod 2$.
+
+\emph{Step 3 (Exact $X$-basis block-rank-$1$ PSD moment matrix).}
+Fix any $z \in \F_2^{m+1}$ and partition the degree-$\le d$ basis $\{(t, P) : 0 \le t \le L,\; \wt(P) \le d\}$ into disjoint blocks $B_{z, e^*} := \{(t, P) : e_z(t, P) = e^*\}$ indexed by $e^* \in \F_2^E$. For any two elements $(t, P), (u, Q) \in B_{z, e^*}$, let $A_1 := A_t(z \oplus c_1)$, $A_2 := A_u(z \oplus c_2)$, and $D := A_1 \triangle A_2$. The equality $e_z(t, P) = e_z(u, Q)$ together with~\eqref{eq:bdry-residual} gives
+\[
+\partial(D) = c_{E, 1} \oplus c_{E, 2} \oplus r_t(z \oplus c_1) \oplus r_u(z \oplus c_2)
+\implies |\partial(D)| \le |c_{E, 1}| + |c_{E, 2}| + 2 r_{\max} \le 2d + 2\lfloor k/2 \rfloor < \mu(G, s_{\min}).
+\]
+Hence every pair in $B_{z, e^*}$ satisfies $\min(|D|, |V \setminus D|) \le s_{\min}$. Choose an arbitrary reference element $(t_0, P_0) \in B_{z, e^*}$ with $A_0 := A_{t_0}(z \oplus c_0)$. Every $(t, P) \in B_{z, e^*}$ belongs to exactly one of two disjoint clusters: Cluster~$0$ ($|A_z(t, P) \triangle A_0| \le s_{\min}$) or Cluster~$1$ ($|A_z(t, P) \triangle (V \setminus A_0)| \le s_{\min}$). Define
+\[
+\sigma_{z, e^*}(t, P) :=
+\begin{cases}
+(-1)^{\sum_{v \in A_z(t,P) \triangle A_0} b_v} & \text{in Cluster } 0,\\
+(-1)^{\sum_{v \in A_z(t,P) \triangle (V \setminus A_0)} b_v} & \text{in Cluster } 1,
+\end{cases}
+\qquad u_{(t, P)}^{(z, e^*)} := \sigma_{z, e^*}(t, P)\, \psi_z(t, P).
+\]
+For any $(t, P), (u, Q) \in B_{z, e^*}$: if both lie in the same cluster, $|D| \le 2s_{\min} \le \lfloor m/2 \rfloor$ and $|\partial(D)| < \mu(G, s_{\min})$ force $|D| \le s_{\min}$, so $\sigma(t, P)\sigma(u, Q) = (-1)^{\sum_D b_v} = \chi(D)$; if they lie in opposite clusters, $|V \setminus D| \le 2s_{\min} \le \lfloor m/2 \rfloor$ and $|\partial(V \setminus D)| = |\partial(D)| < \mu(G, s_{\min})$ force $|V \setminus D| \le s_{\min}$, so $\sigma(t, P)\sigma(u, Q) = (-1)^{\sum_{V \setminus D} b_v} = \chi(D)$. Setting $v^{(z, e^*)} := \overline{u^{(z, e^*)}}$, the Hermitian matrix
+\begin{equation}\label{eq:thm7-psd-decomp}
+M := \frac{1}{2^{m+1}(L+1)} \sum_{z \in \F_2^{m+1}} \bigoplus_{e^* \in \F_2^E} \overline{u^{(z, e^*)}}\bigl(u^{(z, e^*)}\bigr)^\top
+= \frac{1}{2^{m+1}(L+1)} \sum_{z \in \F_2^{m+1}} \bigoplus_{e^* \in \F_2^E} v^{(z, e^*)}\bigl(v^{(z, e^*)}\bigr)^\dagger \succeq 0
+\end{equation}
+is manifestly Hermitian PSD, with matrix entries
+\begin{equation}\label{eq:thm7-unshifted}
+M_{(t, P), (u, Q)} = \frac{1}{2^{m+1}(L+1)} \sum_{z \in \F_2^{m+1}} \mathbf{1}\bigl[e_z(t, P) = e_z(u, Q)\bigr]\, \chi\bigl(A_t(z \oplus c_1) \triangle A_u(z \oplus c_2)\bigr)\, \overline{\psi_z(t, P)}\,\psi_z(u, Q).
+\end{equation}
+
+\emph{Step 4 (Exact factorization independence).}
+Substitute $z' := z \oplus c_1$ in~\eqref{eq:thm7-unshifted}, setting $c_\Delta := c_1 \oplus c_2$, $a_\Delta := a_1 \oplus a_2$, $c_{E,\Delta} := c_{E,1} \oplus c_{E,2}$, and $a_{E,\Delta} := a_{E,1} \oplus a_{E,2}$. Under the indicator condition $e_z(t, P) = e_z(u, Q)$, we have $M_u^\top(z' \oplus c_\Delta) = M_t^\top z' \oplus c_{E,1} \oplus c_{E,2}$. Expanding $\overline{\psi_z(t, P)}\,\psi_z(u, Q)$ with $z = z' \oplus c_1$ and substituting this identity cancels $c_{E,2}\cdot a_{E,2}$ identically:
+\begin{align*}
+\overline{\psi_z(t, P)}\,\psi_z(u, Q)
+&= i^{\phi(Q) - \phi(P)}(-1)^{(c_{E,1}\cdot a_{E,1} + c_1\cdot a_1) + (c_{E,1}\cdot a_{E,2} + c_1\cdot a_2) + (M_t^\top z')\cdot a_{E,\Delta} + z'\cdot a_\Delta} \\
+&= \mu(P, Q)\,(-1)^{(M_t^\top z')\cdot a_{E,\Delta} + z'\cdot a_\Delta},
+\end{align*}
+where we used $(-1)^{c_{E,1}\cdot a_{E,1} + c_1\cdot a_1} = (-1)^{\phi(P)}$ so $i^{-\phi(P)}(-1)^{\phi(P)} = i^{\phi(P)}$, and where $\mu(P, Q) := i^{\phi(P) + \phi(Q)}(-1)^{c_{E,1}\cdot a_{E,2} + c_1\cdot a_2}$ is the exact coefficient in $P^\dagger Q = P Q = \mu(P, Q)\, X_E^{a_{E,\Delta}} Z_E^{c_{E,\Delta}} X_{V,\mathrm{out}}^{a_\Delta} Z_{V,\mathrm{out}}^{c_\Delta}$. Thus
+\begin{equation}\label{eq:thm7-shifted}
+\begin{aligned}
+M_{(t, P), (u, Q)} &= \frac{\mu(P, Q)}{2^{m+1}(L+1)} \sum_{z' \in \F_2^{m+1}}
+\mathbf{1}\bigl[M_t^\top z' \oplus M_u^\top(z' \oplus c_\Delta) = c_{E,\Delta}\bigr] \\
+&\qquad\qquad\qquad \times \chi\bigl(A_t(z') \triangle A_u(z' \oplus c_\Delta)\bigr)\,
+(-1)^{(M_t^\top z')\cdot a_{E,\Delta} + z'\cdot a_\Delta},
+\end{aligned}
+\end{equation}
+which depends exclusively on $(t, u)$ and the product $P^\dagger Q$!
+
+\emph{Step 5 (Exact normalization and zero energy on $H_{\mathrm{in}}, H_{\mathrm{out}}, H_{\mathrm{prop}, t}$).}
+From~\eqref{eq:thm7-shifted}:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Normalization:} At $t = u$ and $P^\dagger Q = I$, every $z'$ matches with $D = \emptyset$ ($\chi(\emptyset) = +1$), giving $\pE[I \otimes \ket{t}\bra{t}] = \frac{1}{L+1}$ and $\pE[I] = 1$.
+\item \emph{$H_{\mathrm{in}}$ ($t = 0$):} Since $M_0 = 0$ and $A_0 = \emptyset$, $\pE[X_e \otimes \ket{0}\bra{0}] = \pE[Z_v \otimes \ket{0}\bra{0}] = \pE[Z_{\mathrm{out}} \otimes \ket{0}\bra{0}] = \frac{1}{L+1}$, so $\pE[H_{\mathrm{in}} \otimes \ket{0}\bra{0}] = 0$.
+\item \emph{$H_{\mathrm{out}}$ ($t = L$):} At $t = L$, $M_L^\top(z_V, z_{\mathrm{out}}) = \partial(z_V)$ is independent of $z_{\mathrm{out}}$ (because every vertex has even parity across all edges: $\sum_{v \in V} \partial(\{v\}) = 0$), while $A_L(z') \triangle A_L(z' \oplus e_{\mathrm{out}}) = V$ has $\chi(V) = +1$, yielding $\pE[Z_{\mathrm{out}} \otimes \ket{L}\bra{L}] = \frac{1}{L+1}$ and $\pE[H_{\mathrm{out}} \otimes \ket{L}\bra{L}] = 0$.
+\item \emph{$H_{\mathrm{prop}, t}$ ($1 \le t \le L$):} Every gate $U_t$ expands into $4$ Paulis with disjoint $X/Z$ supports ($\mu = 1, a_E = 0$). (a)~For regular Stage-A $\CNOT_{e\to v} = \frac{1}{2}(I + Z_e + X_v - Z_e X_v)$, $M_t^\top \oplus M_{t-1}^\top = e_e e_v^\top$, $c_V = 0$, and $\chi(A_t(z') \triangle A_{t-1}(z')) = +1$ (using $s_{\min} \ge 1$ if $j = j^*, b_v = 0$); the match $z'_v e_e = c_E$ selects $\frac{1}{2}(I + X_v)$ for $z'_v = 0$ and $\frac{1}{2}(Z_e - Z_e X_v)$ for $z'_v = 1$, contributing $+1$ for every $z'$. (b)~For folded Stage-A $X_v \CNOT_{e\to v} = \frac{1}{2}(X_v + X_v Z_e + I - Z_e)$ ($b_v = 1$), $A_t(z') \triangle A_{t-1}(z') = z'_v \{v\}$ with $\chi(\{v\}) = -1$ ($s_{\min} \ge 1$); $z'_v = 0$ selects $\frac{1}{2}(X_v + I) \mapsto +1$ and $z'_v = 1$ selects $\chi(\{v\}) \cdot \frac{1}{2}((-1)^1 - (-1)^0) = (-1)(-1) = +1$. (c)~For Stage-B $\CNOT_{v\to \mathrm{out}} = \frac{1}{2}(I + Z_v + X_{\mathrm{out}} - Z_v X_{\mathrm{out}})$, $M_{t-1}^\top e_v = \partial(\{v\}) \neq 0$ ($k \ge 3$) forces $c_V = z'_{\mathrm{out}} e_v$ and $A_t(z') \triangle A_{t-1}(z' \oplus c_V) = \emptyset$, again contributing $+1$ for every $z'$. Summing over all $2^{m+1}$ values of $z'$ yields $\pE[U_t \otimes \ket{t}\bra{t-1}] = \frac{1}{L+1}$ and by Hermiticity $\pE[H_{\mathrm{prop}, t}] = 0$.
+\end{itemize}
+
+\emph{Step 6 (Finite additive lower bound and fixed-$k$ asymptotics).}
+Any minimum refutation degree $d^*_{\mathrm{Cl}} \ge 1$ must violate~\eqref{eq:thm7-cond}, forcing $2 d^*_{\mathrm{Cl}} + 2\lfloor k/2 \rfloor \ge \mu(G, \lfloor m/4 \rfloor)$, which immediately gives both inequalities in~\eqref{eq:thm7-lb} (using $1 \le d^*_{\mathrm{Cl}}$). For any fixed-$k$ regular graph family, $n_{\mathrm{Cl}} = (\frac{k}{2} + 1)m + 1 = \Theta(m)$ while $2\lfloor k/2 \rfloor = O(1)$, yielding $d^*_{\mathrm{Cl}} = \Omega(h(G) n_{\mathrm{Cl}})$. (For growing-degree graphs such as $K_m$ where $n_{\mathrm{Cl}} = \Theta(m^2)$, only the exact finite additive bound~\eqref{eq:thm7-lb} applies.)
+\end{proof}
+
+\subsection{Theorem~\ref{thm:exact-clock-nonclifford}: Non-Clifford Toffoli-Tseitin Lower Bound in \textup{Model II-A}}
+
+Finally, we lift Theorem~\ref{thm:exact-clock-clifford} to genuinely non-Clifford circuits with \emph{sharp} degree overhead $D = d + 1$ (avoiding any factor-of-$3$ or factor-of-$4$ blowup!). For any connected simple $k$-regular graph $G = (V, E)$ ($k \ge 3, m \ge 4$) and odd $b \in \F_2^m$, define the standard-$\ket{0^{n_{\mathrm{NL}}}}$-input pure-rational circuit $C_{\mathrm{NL\text{-}Tseitin}}^{2\mathrm{stage}}(G, b)$ on $n_{\mathrm{NL}} = 3|E| + m + 1 = (\frac{3k}{2} + 1)m + 1$ qubits ($L_{\mathrm{NL}} = (2k + 1)m$):
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Stage A ($2km$ gates):} For each $v \in V$ and each incident edge $e_j$ ($j = 0, \dots, k - 1$), apply $\XCNOT_{e_{j,A} \to v}$ (folded with $X_v^{b_v}$ at $j = j^* := \lfloor(k-1)/2\rfloor$) followed immediately by the pure-rational $3$-qubit \emph{non-Clifford} gate
+\[
+\XToff_{e_{j,B}, e_{j,C} \to v} := (H_{e_{j,B}} \otimes H_{e_{j,C}} \otimes I_v)\Toff_{e_{j,B}, e_{j,C} \to v}(H_{e_{j,B}} \otimes H_{e_{j,C}} \otimes I_v).
+\]
+\item \emph{Stage B ($m$ gates):} Apply $\CNOT_{v \to q_{\mathrm{out}}}$ for all $v \in V$, and read out $Z_{\mathrm{out}}$.
+\end{itemize}
+Because $\XToff$ has exact Pauli weight~$3$, full Hamiltonian energy evaluation on weight-$\le 2d$ operators requires admissible work-degree $d \ge 2$ (with literal $3$-qubit $\XToff$ propagation-penalty square coverage at $d \ge 3$).
+
+\begin{theorem}[Exact-Clock FK \textup{Model II-A} lower bound on non-Clifford Toffoli-Tseitin]\label{thm:exact-clock-nonclifford}
+Let $G = (V, E)$ be any finite connected simple $k$-regular graph ($k \ge 3, m \ge 4$) and let $b \in \F_2^m$ have odd parity. Then $C_{\mathrm{NL\text{-}Tseitin}}^{2\mathrm{stage}}(G, b)$ has sharp promise $\beta = -1$, exact rejecting-instance FK ground energy $\lambda_{\min}(H_C) = 1 - \cos(\frac{\pi}{2(L_{\mathrm{NL}}+1)}) > (L_{\mathrm{NL}}+1)^{-2}$, and:
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Two-sided intermediate stabilizer extent.} For every edge matching $M \subseteq E$ (greedy matching gives $|M| \ge \lceil |E|/(2k - 1) \rceil = \Omega(m)$), the post-Stage-A state $\ket{\psi_A}$ obeys
+\[
+\left(\frac{16}{9}\right)^{|M|} \le \xi(\psi_A) \le 2^m,
+\]
+yielding $\xi(\psi_A) = 2^{\Theta(n_{\mathrm{NL}})}$ for every fixed-$k$ regular graph family.
+\item \emph{Exact-Clock FK lower bound with sharp budget $D = d + 1$.} For every admissible work-degree $d \ge 2$ (literal $3$-qubit $\XToff$ propagation-penalty squares at $d \ge 3$) satisfying
+\begin{equation}\label{eq:thm8-cond}
+2d + 2 + 2\lfloor k/2 \rfloor < \mu(G, \lfloor m/4 \rfloor),
+\end{equation}
+Exact-Clock FK ncSoS (\textup{Model II-A}) admits a normalized, factorization-independent, Hermitian PSD pseudo-expectation $\pE_{\mathrm{NL}}$ achieving exact zero energy on $H_{\mathrm{in}}^{\mathrm{NL}}$, $H_{\mathrm{out}}^{\mathrm{NL}}$, and every elementary propagation term $H_{\mathrm{prop}, t}^{\mathrm{NL}}$ ($1 \le t \le L_{\mathrm{NL}}$).
+\item \emph{Finite additive and bounded-degree bounds.} For every connected simple $k$-regular graph ($k \ge 3, m \ge 4$), any admissible minimum refutation degree $d^*_{\mathrm{NL}} \ge 2$ satisfies
+\begin{equation}\label{eq:thm8-lb}
+\begin{aligned}
+d^*_{\mathrm{NL}} &\ge \max\!\left(2,\; \left\lceil \frac{\mu(G, \lfloor m/4 \rfloor) - 2 - 2\lfloor k/2 \rfloor}{2} \right\rceil\right), \\
+(4 + 2\lfloor k/2 \rfloor)\, d^*_{\mathrm{NL}} &\ge \mu(G, \lfloor m/4 \rfloor) \ge h(G)(\lfloor m/4 \rfloor + 1)
+\end{aligned}
+\end{equation}
+(cubic $k = 3$: $6 d^*_{\mathrm{NL}} \ge h(G)(\lfloor m/4 \rfloor + 1)$); for every fixed-$k$ regular graph family ($m = \Theta(n_{\mathrm{NL}})$), $d^*_{\mathrm{NL}} = \Omega(h(G) n_{\mathrm{NL}})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows immediately from the general $k$-regular proof of Theorem~\ref{thm:heisenberg-nonclifford}(1) after applying the stabilizer-extent-preserving single-qubit Clifford rotation $H^{\otimes 3|E|}$ to $\ket{\psi_A}$ (so the rotated state coincides with $\ket{\psi_{\mathrm{mid}}}$).
+
+For Part~(2), conjugate the work register by $H^{\otimes 3|E|}$ (preserving work-Pauli weight identically), converting the input into $\ket{+^{3|E|}}\ket{0^m}\ket{0_{\mathrm{out}}}$, Stage-A gates into $C_{e,v} := X_v^{b_v \delta_{j, j^*}}\CNOT_{e_A \to v}$ and $F_{e,v} := \Toff_{e_B, e_C \to v}$, and Stage-B gates unchanged. Set $W := \bigotimes_{e \in E} \Toff_{e_B, e_C \to e_A}$ (self-adjoint involutory unitary) and define for every clock time $t \in \{0, \dots, L_{\mathrm{NL}}\}$ the block-diagonal frame unitary $V_t := R_t W$, where $R_t := F_{e, v}$ if $t$ is the intermediate time $t_{\mathrm{mid}}(e, v)$ immediately between $C_{e,v}$ and $F_{e,v}$, and $R_t := I$ at all other times. Because $W$ commutes with $F_{e,v}$ (same controls $e_B, e_C$, disjoint targets $e_A \neq v$) and $X_v$ commutes with both $W$ and $\CNOT_{e_A \to v}$, exact intertwining holds at every gate $t = 1, \dots, L_{\mathrm{NL}}$:
+\begin{equation}\label{eq:thm8-intertwine}
+V_t\, U_t^{\mathrm{NL}}\, V_{t-1}^\dagger = U_t^{\mathrm{cl\text{-}pad}} \otimes I_{\mathrm{idle}},
+\end{equation}
+where $U_t^{\mathrm{cl\text{-}pad}}$ is the padded Clifford circuit ($C_{e,v}$ at $C$-slots, $I$ at $F$-slots, $\CNOT_{v\to\mathrm{out}}$ in Stage~B) on the $|E| + m + 1$ Clifford qubits $\{e_A, v, q_{\mathrm{out}}\}$ and $I_{\mathrm{idle}}$ acts on the $2|E|$ idle qubits $\{(e_B, e_C)\}$.
+
+Set $D := d + 1 \ge 3$. Condition~\eqref{eq:thm8-cond} is identical to $2D + 2\lfloor k/2 \rfloor < \mu(G, \lfloor m/4 \rfloor)$, so Theorem~\ref{thm:exact-clock-clifford} (noting that identity-gate padding leaves $M_t, A_t, r_t$ unchanged!) supplies a degree-$D$ Exact-Clock FK pseudo-expectation $\pE_{\mathrm{cl\text{-}pad}}^{(D)}$. Let $\E_{\mathrm{idle}}[Y] := \bra{+^{2|E|}} Y \ket{+^{2|E|}}$ be the genuine quantum state expectation on the $2|E|$ idle qubits, and define on all physical work-degree $\le 2d$ operators:
+\begin{equation}\label{eq:thm8-def}
+\pE_{\mathrm{NL}}\bigl[P \otimes \ket{t}\bra{u}\bigr]
+:= \bigl(\pE_{\mathrm{cl\text{-}pad}}^{(D)} \otimes \E_{\mathrm{idle}}\bigr)\bigl[(V_t P V_u^\dagger) \otimes \ket{t}\bra{u}\bigr].
+\end{equation}
+\emph{Sharp Clifford-register degree bound ($D = d + 1$).} For any physical Pauli $P$ of weight $\le w$, $W P W^\dagger$ maps each edge triple $(e_A, e_B, e_C)$ into itself and fixes all vertex/output qubits, so each touched edge contributes at most \emph{one} Clifford qubit $e_A$ (regardless of whether $1$, $2$, or $3$ qubits of that edge are touched!). Hence $W P W^\dagger$ has Clifford-register weight $\le w$. Left-multiplying by $R_t$ and right-multiplying by $R_u^\dagger$ each touch at most \emph{one} Clifford qubit ($v$ and $v'$ respectively; the controls $e_B, e_C$ lie in the idle register, evaluated by the genuine state $\ket{+^{2|E|}}$ without consuming Clifford degree!). Therefore:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Well-definedness and factorization independence:} For $\wt(P) \le 2d$, $V_t P V_u^\dagger$ has Clifford-register weight $\le 2d + 2 = 2D$, so $\pE_{\mathrm{NL}}[P \otimes \ket{t}\bra{u}]$ is well-defined and depends solely on $(t, u)$ and the product $P = A^\dagger B$.
+\item \emph{Exact PSD at degree $d$:} For any $S = \sum_{t=0}^{L_{\mathrm{NL}}} A_t \otimes \ket{0}\bra{t}$ with $\wt(A_t) \le d$, set $B_t := (W A_t W^\dagger) R_t^\dagger$. Every Pauli term in $B_t$ has Clifford-register weight $\le d + 1 = D$. Using $W^\dagger W = I$, $B_t^\dagger B_u = R_t W A_t^\dagger A_u W^\dagger R_u^\dagger = V_t (A_t^\dagger A_u) V_u^\dagger$, so for $\widetilde{S} := \sum_t B_t \otimes \ket{0}\bra{t}$,
+\[
+\pE_{\mathrm{NL}}[S^\dagger S] = \bigl(\pE_{\mathrm{cl\text{-}pad}}^{(D)} \otimes \E_{\mathrm{idle}}\bigr)[\widetilde{S}^\dagger \widetilde{S}] \ge 0
+\]
+by PSD of the Kronecker product $M_{\mathrm{cl\text{-}pad}}^{(D)} \otimes M_{\mathrm{idle}} \succeq 0$.
+\item \emph{Normalization and exact zero energy:} $V_t I V_t^\dagger = I \implies \pE_{\mathrm{NL}}[I] = 1$. At $t = 0$ ($V_0 = W$), $W X_{e, A} W = X_{e, A}$, $W X_{e, B} W = \frac{1}{2}(X_{e, B} + X_{e, B} Z_{e, C} + X_{e, A} X_{e, B} - X_{e, A} X_{e, B} Z_{e, C}) \mapsto \frac{1}{2}(1 + 0 + 1 - 0) = +1$ (symmetrically for $X_{e, C}$), and $W Z_v W = Z_v, W Z_{\mathrm{out}} W = Z_{\mathrm{out}}$, yielding $\pE_{\mathrm{NL}}[H_{\mathrm{in}}^{\mathrm{NL}} \otimes \ket{0}\bra{0}] = 0$. At $t = L_{\mathrm{NL}}$ ($V_{L_{\mathrm{NL}}} = W$), $W Z_{\mathrm{out}} W = Z_{\mathrm{out}} \implies \pE_{\mathrm{NL}}[H_{\mathrm{out}}^{\mathrm{NL}} \otimes \ket{L_{\mathrm{NL}}}\bra{L_{\mathrm{NL}}}] = 0$. Finally, for every $1 \le t \le L_{\mathrm{NL}}$ (all terms weight $\le 3 < 4 \le 2d$),~\eqref{eq:thm8-intertwine} gives $\pE_{\mathrm{NL}}[U_t^{\mathrm{NL}} \otimes \ket{t}\bra{t-1}] = \pE_{\mathrm{cl\text{-}pad}}^{(D)}[U_t^{\mathrm{cl\text{-}pad}} \otimes \ket{t}\bra{t-1}] \cdot 1 = \frac{1}{L_{\mathrm{NL}} + 1}$, proving $\pE_{\mathrm{NL}}[H_{\mathrm{prop}, t}^{\mathrm{NL}}] = 0$.
+\end{itemize}
+Part~(3) follows directly by negating~\eqref{eq:thm8-cond} and noting $2d + 2 \le 4d$ for $d \ge 2$ (using $2 \le d^*_{\mathrm{NL}}$).
+\end{proof}
+
+\subsection{Proposition~\ref{prop:controls}: Structural Controls and Honest Serial Stage-1 Boundary Disclosure}
+
+Two structural controls sharpen the exact scope of Theorems~\ref{thm:exact-clock-clifford} and~\ref{thm:exact-clock-nonclifford}: why our $X$-basis block-rank-$1$ construction cannot be replaced by naive signed quasi-mixtures of NO-circuit trajectories, and why the serial Stage-$1$ $H_e$-sweep circuit variant remains open in Exact-Clock FK.
+
+\begin{proposition}[Structural controls and honest open boundary]\label{prop:controls}
+In Exact-Clock Feynman--Kitaev ncSoS (\textup{Model II-A}):
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Universal failure of naive NO-circuit quasi-mixtures at $d = 2$ (and Stage-$3$ compatibility).} On $K_4$ ($m = 4, |E| = 6$, odd $b \in \F_2^4$), let $\ket{\Psi^{(\beta)}}$ denote the history state of $C_{\mathrm{Tseitin}}^{2\mathrm{stage}}(K_4, b)$ initialized with vertex bits $\beta \in \F_2^4$ at $t = 0$. Then \emph{no} signed affine quasi-mixture $\pE_\lambda := \sum_{\beta \in \F_2^4} \lambda(\beta) \ket{\Psi^{(\beta)}}\bra{\Psi^{(\beta)}}$ satisfying normalization ($\sum_\beta \lambda(\beta) = 1$) and aggregate zero energy $\pE_\lambda[H_{\mathrm{in}} \otimes \ket{0}\bra{0}] = \pE_\lambda[H_{\mathrm{out}} \otimes \ket{L}\bra{L}] = 0$ can be degree-$2$ PSD. Specifically, for the symmetric Fourier weights $w_{\mathrm{sym}}(A) := +1$ ($|A| < 2$), $0$ ($|A| = 2$), $-1$ ($|A| > 2$), the vectors $u = X_{v_0}(Z_{v_1} - I)\otimes\ket{0}\bra{0}$ and $w = P_- \otimes \ket{0}\bra{t_2 + 1}$ ($P_- = \frac{I - X_{\mathrm{out}}}{2}$) yield the explicit indefinite $2\times 2$ minor
+\[
+\begin{pmatrix} 0 & 1/272 \\ 1/272 & 1/34 \end{pmatrix}, \qquad \det = -\frac{1}{272^2} < 0.
+\]
+By contrast, Theorem~\ref{thm:exact-clock-clifford}'s $X$-basis block-rank-$1$ solution on McGee $G_{24}$ satisfies the exact Stage-$3$ shortcut relations $\pE[I \otimes \ket{t_{\mathrm{stageA}}}\bra{L}] = \frac{1}{L+1}$ and $\pE[X_{v_0} P_- \otimes \ket{0}\bra{t_{\mathrm{stageA}}}] = 0$.
+\item \emph{Explicit boundary disclosure: serial Stage-$1$ $H_e$ sweep remains open.} Consider the serial-Hadamard variant of $C_{\mathrm{Tseitin}}(K_{3,3}, b)$ ($b = (1, 0, 0, 0, 0, 0)$) that applies $H_{e_0}, \dots, H_{e_8}$ sequentially in Stage~$1$ rather than folding $H^{\otimes E}$ into $\XCNOT$. Ordering the $4$ internal edges $E_1 := E \setminus \partial(\{0, 1, 3\})$ before the $5$ balanced-cut edges $E_0 := \partial(\{0, 1, 3\})$, at time $t = 4$ (after $H$ on $E_1$, before $H$ on $E_0$) and $u = L$, the \emph{work-degree-$0$} ($P = I$) omitted-vertex YES-circuit overlap $\bra{\phi_4^{(v^*)}} I \ket{\phi_L^{(v^*)}}$ is nonzero if and only if $v^* \in \{0, 1, 3\}$, splitting $3$-vs-$3$ across the $6$ vertices ($[1, 1, 0, 1, 0, 0]$ solutions). This obstructs direct omitted-vertex gluing; whether the serial Stage-$1$ $H_e$-sweep variant also obeys an $\Omega(h(G)n)$ Exact-Clock FK lower bound (or collapses) remains open.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), let $w(A) := \sum_{\beta \in \F_2^4} \lambda(\beta) (-1)^{\beta \cdot A}$ be the Fourier transform of $\lambda$ ($w(\emptyset) = 1$, and $H_{\mathrm{out}} = 0$ requires $w(V) = -1$ because $Z_{\mathrm{out}}\ket{\phi_L^{(\beta)}} = -(-1)^{\sum_i \beta_i}\ket{\phi_L^{(\beta)}}$). Suppose for contradiction that $\pE_\lambda$ is degree-$2$ PSD. At $t = 0$, every individual input projector $P_i := \frac{I - Z_i}{2} \otimes \ket{0}\bra{0}$ (and similarly on edges and $q_{\mathrm{out}}$) is a degree-$1$ Hermitian square ($P_i = P_i^\dagger P_i$), so $\pE_\lambda[P_i] \ge 0$. Aggregate $\pE_\lambda[H_{\mathrm{in}}\otimes\ket{0}\bra{0}] = 0$ therefore forces every individual projector to vanish: $\pE_\lambda[P_i] = \frac{1 - w(\{i\})}{2(L+1)} = 0 \implies w(\{i\}) = 1$ for every $i \in V$. Consequently $\pE_\lambda[(Z_i - I)^2 \otimes \ket{0}\bra{0}] = \frac{2 - 2w(\{i\})}{L+1} = 0$, placing $(Z_i - I)\otimes\ket{0}\bra{0} \in \kerop(M)$. Pairing with $Z_j\otimes\ket{0}\bra{0}$ ($j \neq i$) via Cauchy--Schwarz gives $0 = \frac{w(\{i, j\}) - w(\{j\})}{L+1} \implies w(\{i, j\}) = 1$ for every pair $\{i, j\} \subset V$, which in turn places $(Z_i Z_j - I)\otimes\ket{0}\bra{0} \in \kerop(M)$. Finally, pairing the complementary weight-$2$ operators $(Z_0 Z_1 - I)$ and $Z_2 Z_3$ on $K_4$ forces
+\[
+0 = \pE_\lambda\bigl[(Z_0 Z_1 - I) Z_2 Z_3 \otimes \ket{0}\bra{0}\bigr] = \frac{w(V) - w(\{2, 3\})}{L+1} \implies w(V) = 1,
+\]
+contradicting $w(V) = -1$. The explicit $2\times 2$ indefinite minor for $w_{\mathrm{sym}}$, McGee $G_{24}$ Stage-$3$ compatibility, and the $K_{3,3}$ serial Stage-$1$ $3$-vs-$3$ count $[1, 1, 0, 1, 0, 0]$ (since $\ket{\phi_4^{(v^*)}}$ pins $E_0$-edges to $0$, so overlap with $\ket{\phi_L^{(v^*)}}$ counts $x \in \F_2^{E_1}$ solving $B x = b \oplus e_{v^*}$, solvable iff $\sum_{v \in \{0,1,3\}} (b \oplus e_{v^*})_v = 0 \iff v^* \in \{0, 1, 3\}$) are all certified in \texttt{verify.py} (Check~09).
+\end{proof}
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{4.45cm}@{}}
+\toprule
+Verifier Module & Concrete Instance & Qubits / $L$ & Degree & Exact $LDL^\top$ Dim / Rank & Key Certified Receipts (\texttt{verify.py}) \\
+\midrule
+Check~01 (Thm.~\ref{thm:reversible-collapse}) & $3$q $C_{\mathrm{Toff}}$; $4$q control & $3$q / $3$ & $d = 3$ & $32\times 32$ / rk~$32$ (PD) & Ordered-word deg-$3$ replay; $64/64$ quotient; $32$-factor FK cert ($\lambda = \frac{1}{16}$) \\
+Check~02 (Thm.~\ref{thm:fk-ground-mirror}) & Mirror-GHZ ($n = 2, 3, 5..50$) & $3$--$6$q / $5$--$11$ & $d = 2$ & Tridiag PD ($L \le 96$, $n \le 50$) & Dense matrix cert at $\Theta(L^{-3})$ \& $\Theta(L^{-2})$ ($17, 22$ sqs); $781/781$ indist.\ ($n=5$) \\
+Check~03 (Thm.~\ref{thm:positive-ub}) & $HZH$; $3$q $\CCZ$; $6$-$T$ $\CS$; $6$q R\"otteler & $1$--$6$q & $d \le 1..6$ & $56\times 56$ $\Q(\sqrt{2})$ PD & $17$-term level-$2$ unred.\ deg-$4$ $\CCZ$ ref.; $4/4$ neg.\ ctrls; FWHT $k=2..8$ \\
+Check~04 (Thm.~\ref{thm:heisenberg-clifford}) & Petersen $P_{10}$; Heawood $H_{14}$ & $26, 36$q & $d = 1, 2, 3$ & $166$/$88$; $140$/$70$; $79$/$47$ & $31/31$ $5$-bit masks; $12/52$ ker $+$ $40/40$ quad ($P_{10}$); $22/22$ ($d=2$); $30/30$ ($H_{14}$) \\
+Check~05 (Thm.~\ref{thm:heisenberg-nonclifford}) & $8$q NL; Petersen $P_{10}$ NL & $8, 56$q & $d_{\mathrm{eff}} \le 2$ & $86\times 86$ / rk~$66$ (dyadic) & $16\times 16$ $W_{\mathrm{mid}}$; $8/8 \to \ket{\CCZ}$; $64$-entry $W_e$; $X$- \& $Z$-Toffoli ker vectors \\
+Check~06 (Thm.~\ref{thm:domain-wall-fk}) & Mirror-GHZ $n=7$ ($Z$, $12T$), $n=8$ & $27, 33, 30$q & $d = 3$ & $68$/$66$ ($d{=}1$); $72$/$62$ ($d{=}3$) & $19/19$, $26/26$ ($\Q(\zeta_8)$), $21/21$ $5$-local $H_{\mathrm{prop},t}=0$ ($0$ omitted); $31{,}374$ seam checks \\
+Check~07 (Exp./Gates) & $4$q dense FK; $8$q NL; $K_4..G_{24}..P_{17}$ & $4$--$11$q & n/a & $96$/$96$ (PD); $P_{17}$ spec.\ rk~$16$ & $H_C - \frac{1}{36}I \succ 0$; $2^m$ stab.\ decomp.; $\mu(G_{24}, 6) = 7$ ($149{,}207$ DFS nodes) \\
+Check~08 (Thm.~\ref{thm:exact-clock-clifford}) & $P_{10}$ ($d{=}1$); McGee $G_{24}$ ($d{=}2$); $P_{13}$ ($d{=}3$) & $26, 61, 53$q / $40..96$ & $d = 1, 2, 3$ & $160$/$84$; $224$/$122$; $102$/$64$ & $40/40$, $96/96$, $91/91$ $H_{\mathrm{prop}}=0$; $10{,}894$ unshifted $X$-basis checks; $9/9, 6/6$ ker \\
+Check~08 (Thm.~\ref{thm:exact-clock-nonclifford}) & $K_{5,5}$ ($d{=}2$); Paley $P_{17}$ ($d{=}3$) & $86, 222$q / $110, 289$ & $d = 2, 3$ ($D = 3, 4$) & $94\times 94$ / rk~$54$ (dyadic) & $110/110$ \& $289/289$ $H_{\mathrm{prop}}=0$; $1{,}128/1{,}128$ Gram-vs-direct; $5/5$ ker incl.\ $3$q Toffoli \\
+Check~09 (Prop.~\ref{prop:controls}) & McGee $G_{24}$; $K_4$ NO-mix; $K_{3,3}$ serial $H$ & $61, 11, 16$q & $d = 2, 0$ & $2\times 2$ indef.\ ($\det = -272^{-2}$) & Stage-$3$ $P_-$ shortcut; $K_4$ $2\times 2$ rejected; $K_{3,3}$ $[1,1,0,1,0,0]$ split on $P = I$ \\
+\bottomrule
+\end{tabular}
+\caption{Summary of finite exact rational and $\Q(\zeta_8)$ witnesses certified in \texttt{verify.py} ($10$ modules including Check~00 AST/bytecode contract self-audit, totaling $760{,}720$ exact zero-float checks). In Check~08, the $K_4$ majority-vote tie-break control also verifies that selecting the larger tied value on the $4$ tied $2$-vs-$2$ pairs produces a non-PSD $60\times 60$ matrix whereas flipping those $4$ entries yields PSD rank~$32$.}\label{tab:witnesses}
+\end{table}
+
+Table~\ref{tab:witnesses} catalogs the finite exact witnesses across all ten modules of \texttt{verify.py} (including Check~07's dense $96\times 96$ $H_C - \frac{1}{36}I \succ 0$ certification on the $4$-qubit $2$-stage Tseitin multigraph, exact combinatorial expansion across $K_4, K_{3,3}, P_{10}, H_{14}, K_{5,5}, P_{13}, P_{17}$, spectral $LDL^\top$ Cheeger certification $\ge 23$ on $P_{17}$, and exact automorphism-orbit connected-subgraph DFS certifying $\mu(G_{24}, 6) = 7$ on the $3$-regular girth-$7$ McGee graph $G_{24}$).
+
+\section{Prior-Work Calibration, Executable Verification, and Explicit Non-Claims}
+
+\subsection{Calibration Against Primary Literature}
+
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Circuit-to-Hamiltonian constructions and rejecting ground energies~\cite{ksv02,kkr06,watson19}:} Kitaev, Shen, and Vyalyi~\cite{ksv02} introduced the Feynman--Kitaev history-state Hamiltonian and domain-wall clock encoding, and Kempe, Kitaev, and Regev~\cite{kkr06} established $\mathrm{QMA}$-completeness of $2$-local Hamiltonians via projection-lemma gadgets. Watson~\cite[Lemma~4.4, Eq.~(4.12)]{watson19} gave a detailed spectral analysis of circuit-to-Hamiltonian ground energies for path-clock walks with endpoint penalties. Theorem~\ref{thm:fk-ground-mirror}(1) reproduces the exact rejecting-instance ground energy $1 - \cos(\frac{\pi}{2(L+1)}) > (L+1)^{-2}$ standalone via history-space gauge transformation, Perron--Frobenius, and sine concavity, and Theorem~\ref{thm:domain-wall-fk}(1) lifts it to the full $5$-local domain-wall space via legal/illegal clock-sector decomposition.
+\item \textbf{Non-commutative SoS / NPA hierarchies and quantum Hamiltonian SDP bounds~\cite{npa08,pna10,ho22}:} Navascu\'es, Pironio, and Ac\'in~\cite{npa08,pna10} formulated the convergent non-commutative moment/ncSoS SDP hierarchy for operator polynomial optimization, and Hastings and O'Donnell~\cite{ho22} studied low-degree ncSoS relaxations for strongly interacting fermionic Hamiltonians. Our work systematically compares three distinct ncSoS formulations of circuit verification---Heisenberg-wire constraints, $5$-local domain-wall FK, and exact-clock FK (\textup{Model II-A})---demonstrating both sharp positive collapses (Theorems~\ref{thm:reversible-collapse}--\ref{thm:positive-ub}) and unconditional linear lower bounds across all three architectures (Theorems~\ref{thm:heisenberg-clifford}--\ref{thm:exact-clock-nonclifford}).
+\item \textbf{Classical SoS / Lasserre Tseitin lower bounds and expander graphs~\cite{grigoriev01,schoenebeck08,hlw06}:} Grigoriev~\cite{grigoriev01} and Schoenebeck~\cite{schoenebeck08} proved $\Omega(n)$ degree lower bounds for classical Positivstellensatz / Lasserre SoS on parity/XOR CSPs over expander graphs (whose explicit bounded-degree constructions are surveyed in Hoory--Linial--Wigderson~\cite{hlw06}). Theorems~\ref{thm:heisenberg-clifford}--\ref{thm:heisenberg-nonclifford} and~\ref{thm:exact-clock-clifford}--\ref{thm:exact-clock-nonclifford} lift the Tseitin expansion mechanism into the non-commutative quantum circuit setting---handling non-commuting $X/Z$ wire pairs, state-level left-ideal boundary conditions, unbounded exact clock operators $\ket{t}\bra{u}$ (via the $X$-basis block-rank-$1$ decomposition~\eqref{eq:thm7-psd-decomp}), and genuinely non-Clifford Toffoli layers (via time-indexed unitary frame transfers)---whereas Theorem~\ref{thm:domain-wall-fk} bypasses expanders altogether via Two-Branch Gram-Sum gluing on Mirror-GHZ.
+\item \textbf{Clifford simulation, stabilizer extent, stabilizer R\'enyi entropy, and bent-function hidden shift~\cite{gottesman98,ag04,bbccgh19,loh22,rotteler10}:} Gottesman~\cite{gottesman98} and Aaronson--Gottesman~\cite{ag04} showed that stabilizer circuits lie in $\Pcls$ (indeed $\oplus\mathrm{L}$); Bravyi et al.~\cite[Proposition~1, Eq.~(31)]{bbccgh19} introduced stabilizer extent $\xi$, proved $\xi(\ket{\CCZ}) = 16/9$, and proved multiplicativity over $\le 3$-qubit magic states; Leone, Oliviero, and Hamma~\cite{loh22} introduced stabilizer R\'enyi-$2$ entropy $M_2$ ($2^{-M_2} = 1$ iff stabilizer); and R\"otteler~\cite{rotteler10} introduced quantum hidden-shift algorithms for bent functions. We use~\cite{bbccgh19} rigorously only on $\le 3$-qubit $\ket{\CCZ}$ factors isolated by single-qubit computational-basis projections $\Pi_r$ (Theorems~\ref{thm:heisenberg-nonclifford} and~\ref{thm:exact-clock-nonclifford}), use exact $2^{-M_2}$ computations to witness genuine non-stabilizerness on finite gadgets (Checks~03, 05, 06, 07), and use R\"otteler's cubic bent family as a positive non-Clifford benchmark (Theorem~\ref{thm:positive-ub}(4)).
+\end{enumerate}
+
+\subsection{Executable Zero-Float Verification and Explicit Non-Claims}
+
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Executable zero-float verification (\texttt{verify.py}).} Every finite identity, $LDL^\top$ factorization, ordered-word replay, graph expansion bound, and exact moment matrix referenced in Sections~2--5 is reproduced in the standalone pure-Python-stdlib script \texttt{verify.py} ($10$ modules, Check~00 through Check~09, executing $760{,}720$ exact checks---many of which are componentwise matrix/entry verifications rather than independent propositions---plus a deliberately failing bootstrap sentinel proving \texttt{check()} stays active under \texttt{-O}). All arithmetic runs in $100\%$ exact \texttt{int}, \texttt{Fraction}, and $\Q(\zeta_8)$ with zero external libraries; Check~00 performs both an AST self-audit ($61{,}611$ AST nodes, with $12$ negative regression fixtures) and a bytecode (\texttt{dis}) self-audit across all $428$ code objects at both \texttt{optimize=0} and \texttt{optimize=1} (including Python~3.13 \texttt{LOAD\_ASSERTION\_ERROR} and Python~3.14 \texttt{LOAD\_COMMON\_CONSTANT} \texttt{AssertionError} detection plus a synthetic positive control), confirming zero floating-point/complex literals or calls, zero true-division (\texttt{/}) or power (\texttt{**}, \texttt{pow()}) operations, and zero bare \texttt{assert} statements. \texttt{verify.py} exits~$0$ with zero warnings and bit-identical mathematical payload under both Python~3.13.7 and Python~3.14.10 in both \texttt{-O -u -B -W error} and \texttt{-u -B -W error} modes.
+\item \textbf{Explicit non-claims and open problems.}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Ordinary total-language $\BPP$ versus $\BQP$ remains strictly open.} Our lower bounds rule out fixed-degree ncSoS/NPA relaxations in Architectures~I, II, and~III as general sharp-promise $\BQP$ decision algorithms; they do \emph{not} prove lower bounds against arbitrary classical $\BPP$ algorithms.
+\item \textbf{Classical tractability of adversarial instances.} The pure-Clifford Tseitin circuits of Theorems~\ref{thm:heisenberg-clifford} and~\ref{thm:exact-clock-clifford} lie in $\Pcls$ via Gottesman--Knill~\cite{gottesman98,ag04}; the Mirror-GHZ $Z$-buffer circuits of Theorem~\ref{thm:domain-wall-fk} are Clifford (and the $T$-buffer circuits are classically trivial $1$-qubit phase rotations on GHZ); and a white-box solver discovering the local $3$-qubit edge disentangler $W_e = \Toff_{e_B, e_C \to e_A}$ reduces the non-Clifford Toffoli-Tseitin circuits of Theorems~\ref{thm:heisenberg-nonclifford} and~\ref{thm:exact-clock-nonclifford} back to $\Pcls$.
+\item \textbf{Bounded-degree quantifier.} In Theorems~\ref{thm:exact-clock-clifford} and~\ref{thm:exact-clock-nonclifford}, the exact finite additive lower bounds~\eqref{eq:thm7-lb} and~\eqref{eq:thm8-lb} and the extent inequality $(16/9)^{|M|} \le \xi(\psi_A) \le 2^m$ hold for \emph{all} finite connected simple $k$-regular graphs ($k \ge 3, m \ge 4$), whereas the asymptotic $\Omega(h(G)n)$ work-degree and $2^{\Theta(n)}$ extent statements apply specifically to \emph{fixed-$k$ (uniformly bounded-degree)} regular graph families where $m = \Theta(n)$ (not growing-degree families such as $K_m$, where $\xi(\psi_A) \le 2^m = 2^{O(\sqrt{n_{\mathrm{NL}}})}$).
+\item \textbf{Serial Stage-$1$ $H_e$ sweep remains open.} As documented in Proposition~\ref{prop:controls}(2), whether the serial Stage-$1$ $H_e$-sweep Tseitin circuit admits an $\Omega(h(G)n)$ lower bound in Exact-Clock FK (\textup{Model II-A}) or collapses remains open.
+\item \textbf{Informal AI-assisted preprint.} Proofs, exposition, and executable checks were developed with AI assistance; formal coverage is zero (\texttt{formal\_coverage = 0}, with a prospective roadmap in \texttt{lean-certification-plan.md}), and this package has not undergone external human peer review.
+\end{itemize}
+\end{enumerate}
+
+\begin{thebibliography}{14}
+
+\bibitem{ag04}
+S.~Aaronson and D.~Gottesman,
+\emph{Improved simulation of stabilizer circuits},
+Phys.\ Rev.\ A \textbf{70} (2004), 052328, \href{https://arxiv.org/abs/quant-ph/0406196}{arXiv:quant-ph/0406196}.
+
+\bibitem{bbccgh19}
+S.~Bravyi, D.~Browne, P.~Calpin, E.~Campbell, D.~Gosset, and M.~Howard,
+\emph{Simulation of quantum circuits by low-rank stabilizer decompositions},
+Quantum \textbf{3} (2019), 181, \href{https://arxiv.org/abs/1808.00128}{arXiv:1808.00128}.
+
+\bibitem{gottesman98}
+D.~Gottesman,
+\emph{The Heisenberg representation of quantum computers},
+in \emph{Group22: Proceedings of the XXII International Colloquium on Group Theoretical Methods in Physics}, International Press (1999), 32--43, \href{https://arxiv.org/abs/quant-ph/9807006}{arXiv:quant-ph/9807006}.
+
+\bibitem{grigoriev01}
+D.~Grigoriev,
+\emph{Linear lower bound on degrees of Positivstellensatz calculus proofs for the parity},
+Theor.\ Comput.\ Sci.\ \textbf{259} (2001), no.~1--2, 613--622.
+
+\bibitem{ho22}
+M.~B.~Hastings and R.~O'Donnell,
+\emph{Optimizing strongly interacting fermionic Hamiltonians},
+in \emph{Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2022)}, 776--789, \href{https://arxiv.org/abs/2110.10701}{arXiv:2110.10701}.
+
+\bibitem{hlw06}
+S.~Hoory, N.~Linial, and A.~Wigderson,
+\emph{Expander graphs and their applications},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{43} (2006), no.~4, 439--561.
+
+\bibitem{kkr06}
+J.~Kempe, A.~Kitaev, and O.~Regev,
+\emph{The complexity of the local Hamiltonian problem},
+SIAM J.\ Comput.\ \textbf{35} (2006), no.~5, 1070--1097, \href{https://arxiv.org/abs/quant-ph/0406180}{arXiv:quant-ph/0406180}.
+
+\bibitem{ksv02}
+A.~Yu.~Kitaev, A.~H.~Shen, and M.~N.~Vyalyi,
+\emph{Classical and Quantum Computation},
+Graduate Studies in Mathematics, vol.~47, American Mathematical Society, Providence, RI, 2002.
+
+\bibitem{loh22}
+L.~Leone, S.~F.~E.~Oliviero, and A.~Hamma,
+\emph{Stabilizer R\'enyi entropy},
+Phys.\ Rev.\ Lett.\ \textbf{128} (2022), 050402, \href{https://arxiv.org/abs/2106.12587}{arXiv:2106.12587}.
+
+\bibitem{npa08}
+M.~Navascu\'es, S.~Pironio, and A.~Ac\'in,
+\emph{A convergent hierarchy of semidefinite programs characterizing the set of quantum correlations},
+New J.\ Phys.\ \textbf{10} (2008), 073013, \href{https://arxiv.org/abs/0803.4290}{arXiv:0803.4290}.
+
+\bibitem{pna10}
+S.~Pironio, M.~Navascu\'es, and A.~Ac\'in,
+\emph{Convergent relaxations of polynomial optimization problems with noncommuting variables},
+SIAM J.\ Optim.\ \textbf{20} (2010), no.~5, 2157--2180, \href{https://arxiv.org/abs/0903.4368}{arXiv:0903.4368}.
+
+\bibitem{rotteler10}
+M.~R\"otteler,
+\emph{Quantum algorithms for highly non-linear Boolean functions},
+in \emph{Proceedings of the 21st Annual ACM--SIAM Symposium on Discrete Algorithms (SODA 2010)}, 448--457, \href{https://arxiv.org/abs/0811.3208}{arXiv:0811.3208}.
+
+\bibitem{schoenebeck08}
+G.~Schoenebeck,
+\emph{Linear level Lasserre lower bounds for certain $k$-CSPs},
+in \emph{Proceedings of the 49th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2008)}, 593--602.
+
+\bibitem{watson19}
+J.~D.~Watson,
+\emph{Detailed analysis of circuit-to-Hamiltonian mappings},
+arXiv preprint (2019), \href{https://arxiv.org/abs/1910.01481}{arXiv:1910.01481}.
+
+\end{thebibliography}
+
+\end{document}

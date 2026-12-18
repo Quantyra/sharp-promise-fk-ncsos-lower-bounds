@@ -1,0 +1,25 @@
+cff-version: "1.2.0"
+message: "Please cite this informal preprint when using these results. Ordinary BPP versus BQP remains strictly open; not Lean-certified or peer-reviewed."
+title: "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-Clifford Circuits Versus Unconditional Linear Work-Degree Lower Bounds"
+authors:
+  - family-names: Fredriksen
+    given-names: Daniel
+    affiliation: Quantyra Inc.
+    orcid: "https://orcid.org/0009-0002-9123-7435"
+version: "1.0.0"
+license: CC-BY-4.0
+url: "https://github.com/Quantyra/sharp-promise-fk-ncsos-lower-bounds"
+repository-code: "https://github.com/Quantyra/sharp-promise-fk-ncsos-lower-bounds"
+date-released: "2026-12-18"
+
+preferred-citation:
+  type: unpublished
+  title: "A Three-Architecture Classification of Sharp-Promise Feynman-Kitaev ncSoS Hierarchies: Constant-Degree Collapse of Reversible and Mirror-Clifford Circuits Versus Unconditional Linear Work-Degree Lower Bounds"
+  authors:
+    - family-names: Fredriksen
+      given-names: Daniel
+      affiliation: Quantyra Inc.
+      orcid: "https://orcid.org/0009-0002-9123-7435"
+  year: 2026
+  url: "https://github.com/Quantyra/sharp-promise-fk-ncsos-lower-bounds"
+  notes: "Version 1.0.0. Informal AI-assisted mathematical preprint with 100% zero-float executable pure-stdlib Python checks (AST and bytecode self-audited); not Lean-formalized or peer-reviewed; ordinary BPP versus BQP remains strictly open."
