@@ -5797,6 +5797,12 @@ def run_check_08_thm7_thm8_exact_clock_fk_tseitin():
         for v in vals:
             cnts[v] = cnts.get(v, 0) + 1
         top_cnt = max(cnts.values())
+        if top_cnt == 2:
+            check(sorted(cnts.values()) == [2, 2], "c08_k4_genuine_22_tie")
+            check(
+                set(cnts.keys()) == {(Fraction(1, 136), Fraction(0)), (Fraction(-1, 136), Fraction(0))},
+                "c08_k4_tie_exact_signed_pair",
+            )
         top_vals = [v for v, c in cnts.items() if c == top_cnt]
         chosen = max(top_vals) if prefer_larger else min(top_vals)
         return chosen, top_cnt
